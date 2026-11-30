@@ -39,11 +39,23 @@ import {
   getUniversities,
   getFaculties,
   getDepartments,
+  getOrganizations,
 } from "../services/onboarding";
+import {
+  ACADEMIC_LEVEL_OPTIONS,
+  isAcademicLevel,
+} from "../constants/academicLevels";
+import { isSpecialLevel } from "../utils/onboardingValidation";
+import { syncStoredUser } from "../utils/storedUser";
 import { useUIStore } from "../store/uiStore";
 import { formatXP } from "../utils/format";
 import { formatRelativeTime } from "../utils/format";
 import type { UpdateProfileData } from "../types/profile";
+import {
+  buildProfileUpdate,
+  describeProfileUpdateError,
+  toProfileForm,
+} from "../utils/profileUpdate";
 import {
   DEFAULT_INSPO_TYPE,
   INSPIRATION_OPTIONS,
@@ -114,7 +126,8 @@ export const Profile = () => {
 
   const updateProfileMutation = useMutation({
     mutationFn: updateProfile,
-    onSuccess: () => {
+    onSuccess: (data) => {
+      syncStoredUser(data.student);
       queryClient.invalidateQueries({ queryKey: ["user-profile"] });
       setIsEditModalOpen(false);
       setEditFormData({});
@@ -154,31 +167,30 @@ export const Profile = () => {
     enabled: !!editFormData.university_id && !!editFormData.faculty_id,
   });
 
+  // As in onboarding, UnderGrad and graduate students pick an organization
+  // and everyone else a university.
+  const editingSpecialLevel = isSpecialLevel(
+    editFormData.level ?? profile?.level ?? ""
+  );
+
+  const { data: organizations = [] } = useQuery({
+    queryKey: ["organizations"],
+    queryFn: getOrganizations,
+    enabled: isEditModalOpen && editingSpecialLevel,
+  });
+
   // Initialize edit form when modal opens
   useEffect(() => {
     if (isEditModalOpen && profile) {
-      setEditFormData({
-        firstname: profile.firstname || "",
-        lastname: profile.lastname || "",
-        phone: profile.phone || "",
-        date_of_birth: profile.date_of_birth || "",
-        gender: profile.gender,
-        bio: profile.bio || "",
-        interests: profile.interests || [],
-        university_id: profile.university?.id,
-        faculty_id: profile.faculty?.id,
-        department_id: profile.department?.id,
-        student_id: profile.student_id || "",
-        // profile.level/year_of_study hold the raw academic level string
-        // (e.g. "300"), not a literal year — convert to a 1-10 year number.
-        year_of_study:
-          profile.level && /^\d+$/.test(profile.level)
-            ? parseInt(profile.level, 10) / 100
-            : undefined,
-        social_links: profile.social_links || {},
-      });
+      setEditFormData(toProfileForm(profile));
     }
   }, [isEditModalOpen, profile]);
+
+  const openEditModal = () => {
+    // A failure from last time shouldn't greet the student on reopening.
+    updateProfileMutation.reset();
+    setIsEditModalOpen(true);
+  };
 
   useEffect(() => {
     if (!profile) {
@@ -199,7 +211,14 @@ export const Profile = () => {
 
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateProfileMutation.mutate(editFormData);
+    if (!profile) return;
+    // Only what changed is sent — see utils/profileUpdate.
+    const changes = buildProfileUpdate(toProfileForm(profile), editFormData);
+    if (Object.keys(changes).length === 0) {
+      setIsEditModalOpen(false);
+      return;
+    }
+    updateProfileMutation.mutate(changes);
   };
 
   const handlePreferencesSave = () => {
@@ -305,6 +324,35 @@ export const Profile = () => {
     preferencesForm.inspo_type,
     profile.full_name || profile.firstname || profile.email
   );
+
+  const updateError = updateProfileMutation.error
+    ? describeProfileUpdateError(updateProfileMutation.error)
+    : null;
+
+  // Moving between the two kinds of level makes the backend remove the old
+  // affiliation, so the form says so before saving.
+  const savedSpecialLevel = isSpecialLevel(profile.level ?? "");
+  const movingToSpecialLevel = editingSpecialLevel && !savedSpecialLevel;
+  const movingToRegularLevel = !editingSpecialLevel && savedSpecialLevel;
+
+  let levelChangeNote: string | null = null;
+  if (movingToSpecialLevel && profile.university) {
+    levelChangeNote =
+      "Saving this level will remove your university, faculty and department.";
+  } else if (movingToRegularLevel) {
+    levelChangeNote =
+      "Choose your university, faculty and department, and enter your student ID.";
+    if (profile.organization) {
+      levelChangeNote += ` Saving will remove your organization, ${profile.organization.name}.`;
+    }
+  }
+
+  // The saved organization stays listed even if the lookup doesn't return it.
+  const savedOrganization = profile.organization;
+  const organizationOptions =
+    savedOrganization && !organizations.some((o) => o.id === savedOrganization.id)
+      ? [savedOrganization, ...organizations]
+      : organizations;
 
   const preferenceErrorMessage =
     updatePreferencesMutation.error instanceof Error
@@ -849,7 +897,7 @@ export const Profile = () => {
                   Profile Information
                 </h2>
                 <button
-                  onClick={() => setIsEditModalOpen(true)}
+                  onClick={openEditModal}
                   className="flex items-center gap-2 px-4 py-2 bg-azure-500 hover:bg-azure-400 text-white rounded-lg font-semibold transition-colors"
                 >
                   <Edit className="w-4 h-4" />
@@ -1099,6 +1147,9 @@ export const Profile = () => {
                         }
                         className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-azure-500"
                         maxLength={100}
+                        required
+                        pattern=".*\S.*"
+                        title="First name can't be blank"
                       />
                     </div>
 
@@ -1117,6 +1168,9 @@ export const Profile = () => {
                         }
                         className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-azure-500"
                         maxLength={100}
+                        required
+                        pattern=".*\S.*"
+                        title="Last name can't be blank"
                       />
                     </div>
                   </div>
@@ -1273,129 +1327,203 @@ export const Profile = () => {
                   </h3>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                      University
+                    <label htmlFor="edit-profile-level" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      Academic Level
                     </label>
                     <select
-                      value={editFormData.university_id || ""}
+                      id="edit-profile-level"
+                      value={editFormData.level ?? ""}
                       onChange={(e) => {
-                        const universityId = e.target.value
-                          ? parseInt(e.target.value)
-                          : undefined;
-                        setEditFormData({
-                          ...editFormData,
-                          university_id: universityId,
-                          faculty_id: undefined,
-                          department_id: undefined,
-                        });
+                        const level = e.target.value;
+                        if (isAcademicLevel(level)) {
+                          setEditFormData({ ...editFormData, level });
+                        }
                       }}
+                      aria-describedby={
+                        levelChangeNote ? "edit-profile-level-note" : undefined
+                      }
                       className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-azure-500"
                     >
-                      <option value="">Select university</option>
-                      {universities.map((uni) => (
-                        <option key={uni.id} value={uni.id}>
-                          {uni.name}
+                      {/* A level can be changed, but not removed. */}
+                      <option value="" disabled>
+                        Select your level
+                      </option>
+                      {ACADEMIC_LEVEL_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
                         </option>
                       ))}
                     </select>
+                    {/* Always in the page, so the note is announced when it appears.
+                        This theme's amber runs backwards: 100 is darkest. */}
+                    <p
+                      id="edit-profile-level-note"
+                      role="status"
+                      className={
+                        levelChangeNote
+                          ? "mt-2 rounded-lg border border-amber-700 bg-amber-900 p-3 text-sm font-medium text-amber-200 dark:border-amber-400/40 dark:bg-amber-100/30 dark:text-amber-800"
+                          : ""
+                      }
+                    >
+                      {levelChangeNote}
+                    </p>
                   </div>
 
-                  {editFormData.university_id && (
+                  {editingSpecialLevel ? (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        Faculty
+                      <label
+                        htmlFor="edit-profile-organization"
+                        className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                      >
+                        Organization (Optional)
                       </label>
                       <select
-                        value={editFormData.faculty_id || ""}
-                        onChange={(e) => {
-                          const facultyId = e.target.value
-                            ? parseInt(e.target.value)
-                            : undefined;
-                          setEditFormData({
-                            ...editFormData,
-                            faculty_id: facultyId,
-                            department_id: undefined,
-                          });
-                        }}
-                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-azure-500"
-                      >
-                        <option value="">Select faculty</option>
-                        {faculties.map((faculty) => (
-                          <option key={faculty.id} value={faculty.id}>
-                            {faculty.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-
-                  {editFormData.faculty_id && (
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        Department
-                      </label>
-                      <select
-                        value={editFormData.department_id || ""}
-                        onChange={(e) => {
-                          const departmentId = e.target.value
-                            ? parseInt(e.target.value)
-                            : undefined;
-                          setEditFormData({
-                            ...editFormData,
-                            department_id: departmentId,
-                          });
-                        }}
-                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-azure-500"
-                      >
-                        <option value="">Select department</option>
-                        {departments.map((dept) => (
-                          <option key={dept.id} value={dept.id}>
-                            {dept.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        Student ID
-                      </label>
-                      <input
-                        type="text"
-                        value={editFormData.student_id || ""}
+                        id="edit-profile-organization"
+                        value={editFormData.organization_id || ""}
                         onChange={(e) =>
                           setEditFormData({
                             ...editFormData,
-                            student_id: e.target.value,
-                          })
-                        }
-                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-azure-500"
-                        maxLength={50}
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        Year of Study
-                      </label>
-                      <input
-                        type="number"
-                        value={editFormData.year_of_study || ""}
-                        onChange={(e) =>
-                          setEditFormData({
-                            ...editFormData,
-                            year_of_study: e.target.value
+                            organization_id: e.target.value
                               ? parseInt(e.target.value)
                               : undefined,
                           })
                         }
-                        min={1}
-                        max={10}
                         className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-azure-500"
-                      />
+                      >
+                        {/* A saved organization can be swapped, but not removed. */}
+                        <option value="" disabled={!!savedOrganization}>
+                          Select an organization (optional)
+                        </option>
+                        {organizationOptions.map((organization) => (
+                          <option key={organization.id} value={organization.id}>
+                            {organization.name}
+                          </option>
+                        ))}
+                      </select>
                     </div>
+                  ) : (
+                    <>
+                      <div>
+                        <label
+                          htmlFor="edit-profile-university"
+                          className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                        >
+                          University{movingToRegularLevel && " *"}
+                        </label>
+                        <select
+                          id="edit-profile-university"
+                          value={editFormData.university_id || ""}
+                          onChange={(e) => {
+                            const universityId = e.target.value
+                              ? parseInt(e.target.value)
+                              : undefined;
+                            setEditFormData({
+                              ...editFormData,
+                              university_id: universityId,
+                              faculty_id: undefined,
+                              department_id: undefined,
+                            });
+                          }}
+                          required={movingToRegularLevel}
+                          className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-azure-500"
+                        >
+                          <option value="">Select university</option>
+                          {universities.map((uni) => (
+                            <option key={uni.id} value={uni.id}>
+                              {uni.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {editFormData.university_id && (
+                        <div>
+                          <label
+                            htmlFor="edit-profile-faculty"
+                            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                          >
+                            Faculty{movingToRegularLevel && " *"}
+                          </label>
+                          <select
+                            id="edit-profile-faculty"
+                            value={editFormData.faculty_id || ""}
+                            onChange={(e) => {
+                              const facultyId = e.target.value
+                                ? parseInt(e.target.value)
+                                : undefined;
+                              setEditFormData({
+                                ...editFormData,
+                                faculty_id: facultyId,
+                                department_id: undefined,
+                              });
+                            }}
+                            required={movingToRegularLevel}
+                            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-azure-500"
+                          >
+                            <option value="">Select faculty</option>
+                            {faculties.map((faculty) => (
+                              <option key={faculty.id} value={faculty.id}>
+                                {faculty.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+
+                      {editFormData.faculty_id && (
+                        <div>
+                          <label
+                            htmlFor="edit-profile-department"
+                            className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                          >
+                            Department{movingToRegularLevel && " *"}
+                          </label>
+                          <select
+                            id="edit-profile-department"
+                            value={editFormData.department_id || ""}
+                            onChange={(e) => {
+                              const departmentId = e.target.value
+                                ? parseInt(e.target.value)
+                                : undefined;
+                              setEditFormData({
+                                ...editFormData,
+                                department_id: departmentId,
+                              });
+                            }}
+                            required={movingToRegularLevel}
+                            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-azure-500"
+                          >
+                            <option value="">Select department</option>
+                            {departments.map((dept) => (
+                              <option key={dept.id} value={dept.id}>
+                                {dept.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  <div>
+                    <label htmlFor="edit-profile-student-id" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                      Student ID{movingToRegularLevel && " *"}
+                    </label>
+                    <input
+                      id="edit-profile-student-id"
+                      type="text"
+                      value={editFormData.student_id || ""}
+                      onChange={(e) =>
+                        setEditFormData({
+                          ...editFormData,
+                          student_id: e.target.value,
+                        })
+                      }
+                      required={movingToRegularLevel}
+                      pattern={movingToRegularLevel ? ".*\\S.*" : undefined}
+                      className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-azure-500"
+                      maxLength={50}
+                    />
                   </div>
                 </div>
 
@@ -1575,13 +1703,19 @@ export const Profile = () => {
                 </div>
 
                 {/* Error Message */}
-                {updateProfileMutation.error && (
-                  <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
-                    <p className="text-sm text-red-600 dark:text-red-400">
-                      {updateProfileMutation.error instanceof Error
-                        ? updateProfileMutation.error.message
-                        : "Failed to update profile. Please try again."}
-                    </p>
+                {updateError && (
+                  <div
+                    role="alert"
+                    className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-sm text-red-700 dark:text-red-300"
+                  >
+                    <p>{updateError.summary}</p>
+                    {updateError.details.length > 0 && (
+                      <ul className="mt-1 list-disc pl-5">
+                        {updateError.details.map((detail) => (
+                          <li key={detail}>{detail}</li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 )}
 

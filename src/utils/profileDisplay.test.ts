@@ -48,6 +48,11 @@ describe("getInitials", () => {
 });
 
 describe("formatAcademicLevel", () => {
+  it("writes out the two stored values the dropdown labels differently", () => {
+    expect(formatAcademicLevel("UnderGrad")).toBe("Undergraduate");
+    expect(formatAcademicLevel("graduate")).toBe("Graduate");
+  });
+
   it("turns the stored hundreds into a year", () => {
     expect(formatAcademicLevel("100")).toBe("Year 1");
     expect(formatAcademicLevel("200")).toBe("Year 2");

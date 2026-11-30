@@ -11,6 +11,7 @@ import {
   Info,
 } from "lucide-react";
 import { completeOnboarding, getAuthProfile } from "../services/auth";
+import { ACADEMIC_LEVEL_OPTIONS } from "../constants/academicLevels";
 import type { OnboardingFormData } from "../types/onboarding";
 import type { CompleteOnboardingData } from "../services/auth";
 import { MascotInline, MascotStage } from "../components/auth/MascotCompanion";
@@ -521,13 +522,11 @@ export const Onboarding = () => {
                       className="w-full pl-10 pr-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-azure-500 focus:border-transparent appearance-none"
                     >
                       <option value="">Select your level</option>
-                      <option value="UnderGrad">Undergraduate</option>
-                      <option value="100">100 Level</option>
-                      <option value="200">200 Level</option>
-                      <option value="300">300 Level</option>
-                      <option value="400">400 Level</option>
-                      <option value="500">500 Level</option>
-                      <option value="graduate">Graduate</option>
+                      {ACADEMIC_LEVEL_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>

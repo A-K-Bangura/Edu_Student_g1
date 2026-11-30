@@ -1,5 +1,6 @@
 import type { CoinBalance } from "./coins";
 import type { GigReputation } from "./gig";
+import type { AcademicLevel } from "./onboarding";
 import type { AmbassadorProfile } from "./referral";
 
 export interface UserProfile {
@@ -94,16 +95,20 @@ export interface UserProfile {
 export interface UpdateProfileData {
   firstname?: string;
   lastname?: string;
-  phone?: string;
-  date_of_birth?: string;
-  gender?: "male" | "female" | "other";
-  bio?: string;
+  /** For these optional fields `null` means "clear it"; leaving one out keeps it. */
+  phone?: string | null;
+  date_of_birth?: string | null;
+  gender?: "male" | "female" | "other" | null;
+  bio?: string | null;
   interests?: string[];
   university_id?: number;
   faculty_id?: number;
   department_id?: number;
-  student_id?: string;
-  year_of_study?: number;
+  student_id?: string | null;
+  /** The academic level, one of the values onboarding offers. */
+  level?: AcademicLevel;
+  /** UnderGrad/graduate students only; the backend rejects it for other levels. */
+  organization_id?: number;
   preferences?: Record<string, unknown>;
   social_links?: {
     linkedin?: string;

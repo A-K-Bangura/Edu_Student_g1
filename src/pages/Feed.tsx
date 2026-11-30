@@ -36,6 +36,7 @@ import { searchPosts } from "../services/search";
 import { formatRelativeTime } from "../utils/format";
 import { getCurrentUser, isAuthenticated } from "../services/auth";
 import { requireAuthOrRedirect } from "../utils/guestGuard";
+import { getSafeExternalUrl } from "../utils/safeUrl";
 import { GuestBanner } from "../components/common/GuestBanner";
 import type {
   FeedFilters,
@@ -1001,21 +1002,26 @@ export const Feed = () => {
             )}
             {activeAuthor.social_links && (
               <div className="mt-4 space-y-1 text-sm text-azure-400 dark:text-azure-700">
-                {Object.entries(activeAuthor.social_links).map(
-                  ([k, v]) => (
+                {Object.entries(activeAuthor.social_links).map(([k, v]) => {
+                  // Typed in by the author: only an http(s) address is safe in
+                  // an href (a `javascript:` one would run when tapped).
+                  const href =
+                    typeof v === "string" ? getSafeExternalUrl(v) : null;
+                  if (!href) return null;
+                  return (
                     <div key={k} className="truncate">
                       <span className="font-medium">{k}: </span>
                       <a
-                        href={String(v)}
+                        href={href}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="underline"
                       >
-                        {String(v)}
+                        {v}
                       </a>
                     </div>
-                  )
-                )}
+                  );
+                })}
               </div>
             )}
             <div className="mt-4 text-right">

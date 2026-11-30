@@ -7,14 +7,17 @@ import {
   Building2,
   Calendar,
   ChevronDown,
+  Facebook,
   Flame,
   GraduationCap,
   Github,
   Globe,
+  Instagram,
   Landmark,
   Library,
   Linkedin,
   Maximize2,
+  Music2,
   RefreshCw,
   Trophy,
   Twitter,
@@ -156,6 +159,10 @@ const StudentProfileSheet = ({
       { label: "GitHub", href: profile?.social_links?.github, icon: Github },
       { label: "Twitter", href: profile?.social_links?.twitter, icon: Twitter },
       { label: "Portfolio", href: profile?.social_links?.portfolio, icon: Globe },
+      { label: "Facebook", href: profile?.social_links?.facebook, icon: Facebook },
+      { label: "Instagram", href: profile?.social_links?.instagram, icon: Instagram },
+      // lucide has no TikTok mark; a music note stands in.
+      { label: "TikTok", href: profile?.social_links?.tiktok, icon: Music2 },
     ] as const
   )
     .map((link) => ({ ...link, safeHref: getSafeExternalUrl(link.href) }))
