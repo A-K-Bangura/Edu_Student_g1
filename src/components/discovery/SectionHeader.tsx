@@ -10,7 +10,7 @@ interface SectionHeaderProps {
 }
 
 const actionClass =
-  "inline-flex shrink-0 items-center gap-1 rounded-md bg-transparent p-0 text-sm font-semibold text-azure-500 transition-colors hover:text-azure-600 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-azure-500 dark:text-azure-700 dark:hover:text-azure-800";
+  "inline-flex shrink-0 items-center gap-1 rounded-md bg-transparent p-0 text-sm font-semibold text-azure-500 transition-colors hover:text-azure-400 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-azure-500 dark:text-azure-700 dark:hover:text-azure-800";
 
 /** Consistent title row for the discovery sections (courses and roadmaps). */
 export const SectionHeader = ({

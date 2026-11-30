@@ -128,7 +128,7 @@ export const OutlineSidebar = ({
                                 isLocked
                                   ? "opacity-50 cursor-not-allowed text-gray-400 dark:text-gray-500"
                                   : isCurrent
-                                  ? "bg-azure-100 dark:bg-azure-900/20 text-azure-700 dark:text-azure-300"
+                                  ? "bg-azure-900 dark:bg-azure-100/30 text-azure-200 dark:text-azure-800"
                                   : isCompleted
                                   ? "hover:bg-green-50 dark:hover:bg-green-900/20 text-green-700 dark:text-green-300"
                                   : "hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300"

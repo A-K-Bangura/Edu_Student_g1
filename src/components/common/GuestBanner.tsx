@@ -13,7 +13,7 @@ export const GuestBanner = () => {
       </div>
       <Link
         to="/auth/signup"
-        className="flex-shrink-0 bg-white text-azure-600 hover:bg-gray-100 px-4 py-1.5 rounded-lg font-semibold text-sm transition-colors"
+        className="flex-shrink-0 bg-white text-azure-400 hover:bg-gray-100 px-4 py-1.5 rounded-lg font-semibold text-sm transition-colors"
       >
         Sign Up
       </Link>

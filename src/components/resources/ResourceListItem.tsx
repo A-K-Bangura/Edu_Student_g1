@@ -60,14 +60,14 @@ export const ResourceListItem = ({
 
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 sm:flex-row sm:items-start dark:border-gray-700 dark:bg-gray-800">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-azure-50 text-azure-600 dark:bg-azure-900/20 dark:text-azure-400 sm:h-12 sm:w-12">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-azure-900 text-azure-400 dark:bg-azure-100/40 dark:text-azure-700 sm:h-12 sm:w-12">
         <Icon className="h-5 w-5" aria-hidden />
       </div>
 
       <div className="min-w-0 flex-1">
         <Link
           to={`/resources/${resource.uuid}`}
-          className="line-clamp-2 text-base font-semibold text-gray-900 hover:text-azure-600 dark:text-white dark:hover:text-azure-400"
+          className="line-clamp-2 text-base font-semibold text-gray-900 hover:text-azure-400 dark:text-white dark:hover:text-azure-700"
         >
           {resource.title}
         </Link>
@@ -103,7 +103,7 @@ export const ResourceListItem = ({
             type="button"
             onClick={() => onOpen()}
             disabled={isAccessing}
-            className="rounded-xl bg-azure-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-azure-600 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-xl bg-azure-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-azure-400 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isAccessing ? "Opening…" : "Open link"}
           </button>
@@ -113,7 +113,7 @@ export const ResourceListItem = ({
               type="button"
               onClick={() => onOpen("inline")}
               disabled={isAccessing}
-              className="rounded-xl bg-azure-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-azure-600 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-xl bg-azure-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-azure-400 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isAccessing ? "Opening…" : "Open PDF"}
             </button>
@@ -131,7 +131,7 @@ export const ResourceListItem = ({
             type="button"
             onClick={() => onOpen("attachment")}
             disabled={isAccessing}
-            className="rounded-xl bg-azure-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-azure-600 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-xl bg-azure-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-azure-400 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isAccessing ? "Preparing download…" : "Download"}
           </button>

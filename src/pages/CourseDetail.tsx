@@ -311,8 +311,8 @@ export const CourseDetailPage = () => {
               paymentBanner === "success"
                 ? "bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-300"
                 : paymentBanner === "processing"
-                  ? "bg-azure-50 dark:bg-azure-900/20 text-azure-800 dark:text-azure-300"
-                  : "bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300"
+                  ? "border border-azure-700 bg-azure-900 text-azure-200 dark:border-azure-400/40 dark:bg-azure-100/30 dark:text-azure-800"
+                  : "border border-amber-700 bg-amber-900 text-amber-200 dark:border-amber-400/40 dark:bg-amber-100/30 dark:text-amber-800"
             }`}
           >
             <p className="text-sm font-medium">
@@ -398,14 +398,14 @@ export const CourseDetailPage = () => {
           </div>
 
           {!!course.coin_reward && course.coin_reward > 0 && (
-            <p className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-amber-600 dark:text-amber-400">
+            <p className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-amber-200 dark:text-amber-400">
               <Coins className="w-4 h-4" />
               Earn {course.coin_reward} Vybe Coins on completion
             </p>
           )}
 
           {enrollmentState === "access_expired" && (
-            <p className="mb-3 inline-flex items-center gap-1.5 self-start rounded-full bg-amber-900 px-3 py-1 text-xs font-semibold text-amber-300 dark:bg-amber-100 dark:text-amber-700">
+            <p className="mb-3 inline-flex items-center gap-1.5 self-start rounded-full bg-amber-900 px-3 py-1 text-xs font-semibold text-amber-200 dark:bg-amber-100 dark:text-amber-700">
               Access ended
             </p>
           )}
@@ -418,10 +418,10 @@ export const CourseDetailPage = () => {
                 enrollMutation.isPending ||
                 enrollmentState === "payment_processing"
               }
-              className={`w-full md:w-auto px-8 py-3 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition-colors shadow-md hover:shadow-lg flex items-center justify-center gap-2 ${
+              className={`w-full md:w-auto px-8 py-3 disabled:bg-gray-400 disabled:cursor-not-allowed rounded-lg font-semibold transition-colors shadow-md hover:shadow-lg flex items-center justify-center gap-2 ${
                 enrollmentState === "access_expired"
-                  ? "bg-amber-500 hover:bg-amber-600"
-                  : "bg-azure-500 hover:bg-azure-600"
+                  ? "bg-amber-500 text-gray-900 hover:bg-amber-600 disabled:text-white"
+                  : "bg-azure-500 text-white hover:bg-azure-400"
               }`}
             >
               <PlayCircle className="w-5 h-5" />
@@ -438,7 +438,7 @@ export const CourseDetailPage = () => {
           {/* Progress — stays visible after access ends; learning history isn't lost */}
           {(enrollmentState === "enrolled" || enrollmentState === "access_expired") &&
             (course.progress || courseProgress) && (
-              <div className="bg-gradient-to-br from-azure-50 to-blue-violet-50 dark:from-azure-900/20 dark:to-blue-violet-900/20 p-6 rounded-lg">
+              <div className="bg-gradient-to-br from-azure-50 to-blue-violet-50 dark:from-azure-100/40 dark:to-blue-violet-100/40 p-6 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
                     Your Progress
@@ -468,7 +468,7 @@ export const CourseDetailPage = () => {
           {enrollmentState === "enrolled" && (
             <button
               onClick={() => navigate(`/course/${courseId}/play`)}
-              className="w-full md:w-auto px-8 py-3 bg-azure-500 hover:bg-azure-600 text-white rounded-lg font-semibold transition-colors shadow-md hover:shadow-lg flex items-center justify-center gap-2"
+              className="w-full md:w-auto px-8 py-3 bg-azure-500 hover:bg-azure-400 text-white rounded-lg font-semibold transition-colors shadow-md hover:shadow-lg flex items-center justify-center gap-2"
             >
               <PlayCircle className="w-5 h-5" />
               Continue Learning

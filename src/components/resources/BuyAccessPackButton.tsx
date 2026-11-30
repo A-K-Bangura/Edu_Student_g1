@@ -45,7 +45,7 @@ export const BuyAccessPackButton = ({
 
   if (isProcessing) {
     return (
-      <p className="text-sm font-medium text-azure-700 dark:text-azure-300">
+      <p className="text-sm font-medium text-azure-400 dark:text-azure-700">
         Confirming your payment…
       </p>
     );
@@ -57,7 +57,7 @@ export const BuyAccessPackButton = ({
         type="button"
         onClick={() => purchaseMutation.mutate()}
         disabled={purchaseMutation.isPending}
-        className="w-full rounded-xl bg-azure-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-azure-600 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-xl bg-azure-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-azure-400 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {purchaseMutation.isPending
           ? "Starting checkout…"

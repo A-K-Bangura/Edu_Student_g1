@@ -166,7 +166,7 @@ export const RoadmapJourney = () => {
                   <button
                     type="button"
                     onClick={() => detailQuery.refetch()}
-                    className="rounded-xl bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-azure-600"
+                    className="rounded-xl bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-azure-400"
                   >
                     Try again
                   </button>

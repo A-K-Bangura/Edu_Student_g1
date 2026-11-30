@@ -31,7 +31,7 @@ const CopyButton = ({ value, label }: { value: string; label: string }) => {
           window.setTimeout(() => setCopied(false), 2000);
         })
       }
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-azure-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-azure-600"
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-azure-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-azure-400"
     >
       {copied ? (
         <Check className="h-3.5 w-3.5" />
@@ -108,7 +108,7 @@ export const AmbassadorProfileSection = ({
           className={`rounded-full px-3 py-1 text-xs font-semibold ${
             ambassador.accepting_referrals
               ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-              : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
+              : "bg-amber-900 text-amber-200 dark:bg-amber-100/30 dark:text-amber-800"
           }`}
         >
           {ambassador.accepting_referrals ? "Active" : "Paused"}
@@ -116,7 +116,7 @@ export const AmbassadorProfileSection = ({
       </div>
 
       {!ambassador.accepting_referrals && (
-        <p className="mb-4 text-sm text-amber-700 dark:text-amber-400">
+        <p className="mb-4 text-sm text-amber-200 dark:text-amber-400">
           Your code isn't accepting new referrals right now. Your numbers and
           history are still here.
         </p>
@@ -245,7 +245,7 @@ export const AmbassadorProfileSection = ({
                         <span
                           className={`rounded-full px-2 py-0.5 ${
                             item.onboarding_completed
-                              ? "bg-azure-100 text-azure-700 dark:bg-azure-900/30 dark:text-azure-400"
+                              ? "bg-azure-900 text-azure-200 dark:bg-azure-100/30 dark:text-azure-800"
                               : "bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400"
                           }`}
                         >

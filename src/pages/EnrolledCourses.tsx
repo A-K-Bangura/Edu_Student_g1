@@ -98,14 +98,14 @@ export const EnrolledCourses = () => {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => navigate("/course-packs")}
-                className="px-4 py-2 border-2 border-azure-500 text-azure-600 dark:text-azure-300 hover:bg-azure-50 dark:hover:bg-azure-900/20 rounded-lg font-semibold transition-colors flex items-center gap-2"
+                className="px-4 py-2 border-2 border-azure-500 text-azure-400 dark:text-azure-700 hover:bg-azure-900/40 dark:hover:bg-azure-100/40 rounded-lg font-semibold transition-colors flex items-center gap-2"
               >
                 <Ticket className="w-5 h-5" />
                 Course Packs
               </button>
               <button
                 onClick={() => navigate("/courses")}
-                className="px-4 py-2 bg-azure-500 hover:bg-azure-600 text-white rounded-lg font-semibold transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-azure-500 hover:bg-azure-400 text-white rounded-lg font-semibold transition-colors flex items-center gap-2"
               >
                 <BookOpen className="w-5 h-5" />
                 Browse Courses
@@ -125,7 +125,7 @@ export const EnrolledCourses = () => {
             </p>
             <button
               onClick={() => navigate("/courses")}
-              className="inline-flex items-center gap-2 bg-azure-500 hover:bg-azure-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+              className="inline-flex items-center gap-2 bg-azure-500 hover:bg-azure-400 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
             >
               Browse Courses
             </button>
@@ -136,8 +136,8 @@ export const EnrolledCourses = () => {
             {categorizedCourses.new.length > 0 && (
               <section>
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="p-2 bg-azure-100 dark:bg-azure-900/30 rounded-lg">
-                    <Sparkles className="w-6 h-6 text-azure-600 dark:text-azure-400" />
+                  <div className="p-2 bg-azure-900 dark:bg-azure-100/40 rounded-lg">
+                    <Sparkles className="w-6 h-6 text-azure-400 dark:text-azure-700" />
                   </div>
                   <div>
                     <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">
@@ -166,8 +166,8 @@ export const EnrolledCourses = () => {
             {categorizedCourses.inProgress.length > 0 && (
               <section>
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
-                    <TrendingUp className="w-6 h-6 text-amber-600 dark:text-amber-400" />
+                  <div className="p-2 bg-amber-900 dark:bg-amber-100/50 rounded-lg">
+                    <TrendingUp className="w-6 h-6 text-amber-300 dark:text-amber-600" />
                   </div>
                   <div>
                     <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">

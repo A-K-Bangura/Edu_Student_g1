@@ -192,7 +192,7 @@ export const Dashboard = () => {
               </h2>
               <button
                 onClick={() => navigate("/courses/enrolled")}
-                className="text-azure-500 hover:text-azure-600 flex items-center gap-2 text-sm font-medium"
+                className="text-azure-500 hover:text-azure-400 dark:hover:text-azure-600 flex items-center gap-2 text-sm font-medium"
               >
                 View all <ArrowRight className="w-4 h-4" />
               </button>
@@ -213,7 +213,7 @@ export const Dashboard = () => {
             </h2>
             <button
               onClick={() => navigate("/courses")}
-              className="text-azure-500 hover:text-azure-600 flex items-center gap-2 text-sm font-medium"
+              className="text-azure-500 hover:text-azure-400 dark:hover:text-azure-600 flex items-center gap-2 text-sm font-medium"
             >
               Browse all <ArrowRight className="w-4 h-4" />
             </button>
@@ -240,7 +240,7 @@ export const Dashboard = () => {
               </p>
               <button
                 onClick={() => navigate("/courses")}
-                className="inline-flex items-center gap-2 bg-azure-500 hover:bg-azure-600 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+                className="inline-flex items-center gap-2 bg-azure-500 hover:bg-azure-400 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
               >
                 Browse Courses <ArrowRight className="w-5 h-5" />
               </button>
@@ -255,7 +255,7 @@ export const Dashboard = () => {
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
                 Recommended for You
               </h2>
-              <button className="text-azure-500 hover:text-azure-600 flex items-center gap-2 text-sm font-medium">
+              <button className="text-azure-500 hover:text-azure-400 dark:hover:text-azure-600 flex items-center gap-2 text-sm font-medium">
                 View all <ArrowRight className="w-4 h-4" />
               </button>
             </div>

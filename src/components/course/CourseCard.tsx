@@ -214,7 +214,7 @@ export const CourseCard = ({ course, enrollment, source }: CourseCardProps) => {
         {/* Status Badge — a completed course keeps its "Completed" badge even
             if access later ended; it's not something to renew. */}
         {accessExpired && progressPercent < 100 ? (
-          <div className="mt-3 inline-flex items-center gap-1.5 self-start rounded-full bg-amber-900 px-3 py-1 text-xs font-semibold text-amber-300 dark:bg-amber-100 dark:text-amber-700">
+          <div className="mt-3 inline-flex items-center gap-1.5 self-start rounded-full bg-amber-900 px-3 py-1 text-xs font-semibold text-amber-200 dark:bg-amber-100 dark:text-amber-700">
             Access ended — Renew
           </div>
         ) : null}

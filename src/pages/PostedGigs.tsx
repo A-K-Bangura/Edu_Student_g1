@@ -17,8 +17,8 @@ const STATUS_LABELS: Record<GigStatus, string> = {
 
 const STATUS_CLASSES: Record<GigStatus, string> = {
   draft: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300",
-  pending_approval: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-  rejected: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400",
+  pending_approval: "bg-amber-900 text-amber-200 dark:bg-amber-100/30 dark:text-amber-800",
+  rejected: "bg-rose-900 text-rose-200 dark:bg-rose-100/30 dark:text-rose-800",
   published: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400",
   closed: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300",
   unpublished: "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300",
@@ -80,7 +80,7 @@ export const PostedGigs = () => {
                   <p className="font-semibold text-gray-900 dark:text-white">{gig.title}</p>
                   <p className="text-sm text-gray-500 dark:text-gray-400">{gig.price_label}</p>
                   {gig.status === "rejected" && gig.rejection_reason && (
-                    <p className="mt-1 text-sm text-rose-600 dark:text-rose-400">
+                    <p className="mt-1 text-sm text-rose-400 dark:text-rose-700">
                       {gig.rejection_reason}
                     </p>
                   )}

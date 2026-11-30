@@ -166,13 +166,13 @@ export const PostedGigDetail = () => {
             <h1 className="mb-1 text-2xl font-bold text-gray-900 dark:text-white">{gig.title}</h1>
             <p className="text-gray-600 dark:text-gray-400">{gig.price_label}</p>
           </div>
-          <span className="rounded-full bg-aquamarine-900 px-3 py-1 text-sm font-semibold text-aquamarine-200 dark:bg-aquamarine-100 dark:text-aquamarine-300">
+          <span className="rounded-full bg-aquamarine-900 px-3 py-1 text-sm font-semibold text-aquamarine-200 dark:bg-aquamarine-100 dark:text-aquamarine-700">
             {STATUS_LABELS[gig.status]}
           </span>
         </div>
 
         {gig.status === "rejected" && gig.rejection_reason && (
-          <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-800 dark:bg-rose-900/20 dark:text-rose-300">
+          <div className="mb-6 rounded-xl border border-rose-700 bg-rose-900 p-4 text-sm text-rose-200 dark:border-rose-400/40 dark:bg-rose-100/30 dark:text-rose-800">
             <p className="font-semibold">Needs changes</p>
             <p className="mt-0.5">{gig.rejection_reason}</p>
           </div>
@@ -261,7 +261,7 @@ export const PostedGigDetail = () => {
                 }
               }}
               disabled={deleteMutation.isPending}
-              className="rounded-xl border border-rose-200 bg-white px-4 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-60 dark:border-rose-800 dark:bg-gray-800 dark:text-rose-400"
+              className="rounded-xl border border-rose-700 bg-white px-4 py-2 text-sm font-semibold text-rose-400 hover:bg-rose-50 disabled:opacity-60 dark:border-rose-400/40 dark:bg-gray-800 dark:text-rose-700 dark:hover:bg-rose-100/30"
             >
               Delete
             </button>
@@ -320,7 +320,7 @@ export const PostedGigDetail = () => {
             rows={3}
             className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
           />
-          {dialogError && <p className="text-sm text-rose-600 dark:text-rose-400">{dialogError}</p>}
+          {dialogError && <p className="text-sm text-rose-400 dark:text-rose-700">{dialogError}</p>}
         </div>
       </BottomSheet>
 
@@ -424,6 +424,6 @@ const CapacityFields = ({
       />
     </div>
     {extra}
-    {error && <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}
+    {error && <p className="text-sm text-rose-400 dark:text-rose-700">{error}</p>}
   </div>
 );

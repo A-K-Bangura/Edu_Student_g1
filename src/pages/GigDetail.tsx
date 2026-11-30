@@ -63,7 +63,7 @@ export const GigDetail = () => {
                 )}
                 <Link
                   to="/feed/gigs"
-                  className="text-sm font-semibold text-aquamarine-200 hover:text-aquamarine-300"
+                  className="text-sm font-semibold text-aquamarine-200 hover:text-aquamarine-100 dark:text-aquamarine-500 dark:hover:text-aquamarine-700"
                 >
                   Back to gigs
                 </Link>
@@ -212,7 +212,7 @@ export const GigDetail = () => {
       <div className="own-links mx-auto max-w-4xl px-4 py-8">
         <Link
           to="/feed/gigs"
-          className="mb-6 flex items-center gap-2 text-gray-600 hover:text-aquamarine-200 dark:text-gray-400"
+          className="mb-6 flex items-center gap-2 text-gray-600 hover:text-aquamarine-200 dark:text-gray-400 dark:hover:text-aquamarine-500"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden />
           Back to Gigs
@@ -221,7 +221,7 @@ export const GigDetail = () => {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-[2fr_1fr]">
           <div className="order-2 md:order-1">
             <div className="mb-2 flex items-center gap-2">
-              <span className="rounded-full bg-aquamarine-900 px-2.5 py-0.5 text-xs font-semibold text-aquamarine-200 dark:bg-aquamarine-100 dark:text-aquamarine-300">
+              <span className="rounded-full bg-aquamarine-900 px-2.5 py-0.5 text-xs font-semibold text-aquamarine-200 dark:bg-aquamarine-100 dark:text-aquamarine-700">
                 {gig.category.name}
               </span>
               {!gig.is_accepting_interest && (

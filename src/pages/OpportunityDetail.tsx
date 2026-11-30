@@ -56,7 +56,7 @@ export const OpportunityDetail = () => {
                 )}
                 <Link
                   to="/feed/opportunities"
-                  className="text-sm font-semibold text-blue-violet-500 hover:text-blue-violet-400"
+                  className="text-sm font-semibold text-blue-violet-500 hover:text-blue-violet-400 dark:text-blue-violet-700 dark:hover:text-blue-violet-800"
                 >
                   Back to opportunities
                 </Link>
@@ -162,7 +162,7 @@ export const OpportunityDetail = () => {
       <div className="own-links mx-auto max-w-4xl px-4 py-8">
         <Link
           to="/feed/opportunities"
-          className="mb-6 flex items-center gap-2 text-gray-600 hover:text-blue-violet-500 dark:text-gray-400"
+          className="mb-6 flex items-center gap-2 text-gray-600 hover:text-blue-violet-500 dark:text-gray-400 dark:hover:text-blue-violet-700"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden />
           Back to Opportunities
@@ -171,7 +171,7 @@ export const OpportunityDetail = () => {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-[2fr_1fr]">
           <div className="order-2 md:order-1">
             <div className="mb-2 flex items-center gap-2">
-              <span className="rounded-full bg-blue-violet-900 px-2.5 py-0.5 text-xs font-semibold text-blue-violet-500 dark:bg-blue-violet-100 dark:text-blue-violet-700">
+              <span className="rounded-full bg-blue-violet-900 px-2.5 py-0.5 text-xs font-semibold text-blue-violet-400 dark:bg-blue-violet-100 dark:text-blue-violet-700">
                 {opportunity.opportunity_type_label}
               </span>
             </div>

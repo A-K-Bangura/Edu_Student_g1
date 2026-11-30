@@ -39,7 +39,7 @@ export const PostedGigApplicants = () => {
           <button
             type="button"
             onClick={() => applicantsQuery.refetch()}
-            className="text-sm font-semibold text-aquamarine-200 hover:text-aquamarine-300"
+            className="text-sm font-semibold text-aquamarine-200 hover:text-aquamarine-100 dark:text-aquamarine-500 dark:hover:text-aquamarine-700"
           >
             Refresh
           </button>

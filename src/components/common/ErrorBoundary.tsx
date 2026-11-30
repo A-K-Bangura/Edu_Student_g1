@@ -46,7 +46,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 this.setState({ hasError: false, error: null });
                 window.location.reload();
               }}
-              className="w-full bg-azure-500 hover:bg-azure-600 text-white py-2 px-4 rounded-lg transition-colors"
+              className="w-full bg-azure-500 hover:bg-azure-400 text-white py-2 px-4 rounded-lg transition-colors"
             >
               Reload Page
             </button>

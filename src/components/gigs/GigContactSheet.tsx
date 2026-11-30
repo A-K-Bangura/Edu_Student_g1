@@ -80,7 +80,7 @@ export const GigContactSheet = ({ open, onClose, gig, onContacted }: GigContactS
             disabled={isContacting}
             className="flex w-full items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 text-left transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-600 dark:bg-gray-800 dark:hover:bg-gray-700"
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-azure-100 text-azure-600 dark:bg-azure-900/30 dark:text-azure-400">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-azure-900 text-azure-400 dark:bg-azure-100/40 dark:text-azure-700">
               <Mail className="h-5 w-5" aria-hidden />
             </span>
             <span>
@@ -92,7 +92,7 @@ export const GigContactSheet = ({ open, onClose, gig, onContacted }: GigContactS
           </button>
         )}
         {error && (
-          <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+          <p role="alert" className="text-sm text-rose-400 dark:text-rose-700">
             {error}
           </p>
         )}

@@ -120,7 +120,7 @@ export const Signup = () => {
           </p>
           <Link
             to="/auth/verify"
-            className="inline-block bg-azure-500 hover:bg-azure-600 text-white py-3 px-6 rounded-lg font-semibold transition-colors"
+            className="inline-block bg-azure-500 hover:bg-azure-400 text-white py-3 px-6 rounded-lg font-semibold transition-colors"
           >
             Continue to Verification
           </Link>
@@ -231,7 +231,7 @@ export const Signup = () => {
             <button
               type="button"
               onClick={() => setReferralFieldOpen(true)}
-              className="text-sm font-medium text-azure-500 hover:text-azure-600"
+              className="text-sm font-medium text-azure-500 hover:text-azure-400 dark:hover:text-azure-600"
             >
               Have a referral code?
             </button>
@@ -242,7 +242,7 @@ export const Signup = () => {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-azure-500 hover:bg-azure-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-3 px-4 rounded-lg font-semibold transition-colors shadow-md hover:shadow-lg"
+          className="w-full bg-azure-500 hover:bg-azure-400 disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-3 px-4 rounded-lg font-semibold transition-colors shadow-md hover:shadow-lg"
         >
           {isLoading ? "Creating account..." : "Sign Up"}
         </button>
@@ -253,7 +253,7 @@ export const Signup = () => {
         Already have an account?{" "}
         <Link
           to="/auth/login"
-          className="text-azure-500 hover:text-azure-600 font-semibold"
+          className="text-azure-500 hover:text-azure-400 dark:hover:text-azure-600 font-semibold"
         >
           Sign in
         </Link>

@@ -327,7 +327,7 @@ export const QuizRenderer = ({
                     key={option.id}
                     className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition-colors ${
                       isSelected
-                        ? "border-azure-500 bg-azure-50 dark:border-azure-400/60 dark:bg-azure-900/30"
+                        ? "border-azure-500 bg-azure-900/50 dark:border-azure-400/60 dark:bg-azure-100/40"
                         : "border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"
                     }`}
                   >
@@ -395,7 +395,7 @@ export const QuizRenderer = ({
               questionFeedback.status === "correct"
                 ? "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-300"
                 : questionFeedback.status === "incorrect"
-                ? "bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300"
+                ? "bg-amber-900 dark:bg-amber-100/30 border border-amber-700 dark:border-amber-400/40 text-amber-200 dark:text-amber-800"
                 : "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300"
             }`}
           >
@@ -423,7 +423,7 @@ export const QuizRenderer = ({
         <button
           onClick={handleNext}
           disabled={isSubmitting || (requiresAnswer && isAnswerEmpty)}
-          className="flex items-center gap-2 px-6 py-2 bg-azure-500 hover:bg-azure-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+          className="flex items-center gap-2 px-6 py-2 bg-azure-500 hover:bg-azure-400 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
         >
           {isSubmitting
             ? "Submitting..."

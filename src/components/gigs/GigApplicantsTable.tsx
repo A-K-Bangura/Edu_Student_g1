@@ -121,13 +121,13 @@ export const GigApplicantsTable = ({ gigId, applicants, permissions }: GigApplic
                 <button
                   type="button"
                   onClick={() => openRatingDialog(applicant)}
-                  className="text-sm font-semibold text-aquamarine-200 hover:text-aquamarine-300"
+                  className="text-sm font-semibold text-aquamarine-200 hover:text-aquamarine-100 dark:text-aquamarine-500 dark:hover:text-aquamarine-700"
                 >
                   {applicant.rating_given ? "Edit rating" : "Rate"}
                 </button>
               )}
               {rowError[applicant.id] && (
-                <p className="max-w-48 text-right text-xs text-rose-600 dark:text-rose-400">
+                <p className="max-w-48 text-right text-xs text-rose-400 dark:text-rose-700">
                   {rowError[applicant.id]}
                 </p>
               )}

@@ -42,6 +42,9 @@ export const formatAcademicLevel = (
 ): string | null => {
   const raw = level?.trim();
   if (!raw) return null;
+  // The two stored values that aren't readable as they are.
+  if (raw === "UnderGrad") return "Undergraduate";
+  if (raw === "graduate") return "Graduate";
 
   if (/^\d+$/.test(raw)) {
     const numeric = parseInt(raw, 10);

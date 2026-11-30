@@ -19,7 +19,7 @@ const labelClass = "mb-1.5 block text-sm font-semibold text-gray-700 dark:text-g
 
 const FieldError = ({ messages }: { messages?: string[] }) =>
   messages && messages.length > 0 ? (
-    <p className="mt-1 text-sm text-rose-600 dark:text-rose-400">{messages[0]}</p>
+    <p className="mt-1 text-sm text-rose-400 dark:text-rose-700">{messages[0]}</p>
   ) : null;
 
 const getFieldErrors = (error: unknown): Record<string, string[]> => {
@@ -207,7 +207,7 @@ export const Help = () => {
                 href={inquiryMutation.data.contact.whatsapp.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-azure-500 px-5 py-2 font-semibold text-white shadow-md transition-colors hover:bg-azure-600 sm:flex-none"
+                className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-azure-500 px-5 py-2 font-semibold text-white shadow-md transition-colors hover:bg-azure-400 sm:flex-none"
               >
                 Continue to WhatsApp
               </a>
@@ -264,7 +264,7 @@ export const Help = () => {
                   <button
                     type="button"
                     onClick={() => setUseOverride(true)}
-                    className="mt-2 bg-transparent p-0 text-sm font-semibold text-azure-500 hover:text-azure-600 dark:text-azure-700 dark:hover:text-azure-800"
+                    className="mt-2 bg-transparent p-0 text-sm font-semibold text-azure-500 hover:text-azure-400 dark:text-azure-700 dark:hover:text-azure-800"
                   >
                     This is about somewhere else
                   </button>
@@ -289,7 +289,7 @@ export const Help = () => {
                           setOverrideFacultyId(null);
                           setOverrideDepartmentId(null);
                         }}
-                        className="bg-transparent p-0 text-sm font-semibold text-azure-500 hover:text-azure-600 dark:text-azure-700 dark:hover:text-azure-800"
+                        className="bg-transparent p-0 text-sm font-semibold text-azure-500 hover:text-azure-400 dark:text-azure-700 dark:hover:text-azure-800"
                       >
                         Use my profile instead
                       </button>
@@ -372,7 +372,7 @@ export const Help = () => {
                 </>
               )}
               {category && !requiredContextSatisfied && (
-                <p className="mt-3 text-sm text-amber-700 dark:text-amber-400">
+                <p className="mt-3 text-sm text-amber-200 dark:text-amber-400">
                   “{category.name}” needs {contextLabel[category.required_context]}{" "}
                   to find the right contact.
                 </p>
@@ -412,7 +412,7 @@ export const Help = () => {
             <button
               type="submit"
               disabled={!categoryId || !requiredContextSatisfied || inquiryMutation.isPending}
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-azure-500 px-5 py-2.5 font-semibold text-white shadow-md transition-colors hover:bg-azure-600 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-azure-500 px-5 py-2.5 font-semibold text-white shadow-md transition-colors hover:bg-azure-400 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               {inquiryMutation.isPending ? "Finding a contact…" : "Get help"}
             </button>

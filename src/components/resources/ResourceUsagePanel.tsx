@@ -27,7 +27,7 @@ export const ResourceUsagePanel = ({
         <div className="mt-3 flex items-center gap-4">
           <Link
             to="/auth/signup"
-            className="rounded-xl bg-azure-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-azure-600"
+            className="rounded-xl bg-azure-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-azure-400"
           >
             Get started
           </Link>
@@ -55,7 +55,7 @@ export const ResourceUsagePanel = ({
         <button
           type="button"
           onClick={() => usageQuery.refetch()}
-          className="shrink-0 font-semibold text-azure-600 hover:text-azure-700 dark:text-azure-400"
+          className="shrink-0 font-semibold text-azure-400 hover:text-azure-300 dark:text-azure-700 dark:hover:text-azure-800"
         >
           Retry
         </button>
@@ -73,7 +73,7 @@ export const ResourceUsagePanel = ({
         </p>
         <Link
           to="/resources/purchases"
-          className="text-sm font-medium text-azure-600 hover:text-azure-700 dark:text-azure-400"
+          className="text-sm font-medium text-azure-400 hover:text-azure-300 dark:text-azure-700 dark:hover:text-azure-800"
         >
           Purchase history
         </Link>

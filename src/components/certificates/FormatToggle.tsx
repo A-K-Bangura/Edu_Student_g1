@@ -53,7 +53,7 @@ export const FormatToggle = ({ value, onChange }: FormatToggleProps) => {
             onKeyDown={(event) => onKeyDown(event, index)}
             className={`min-h-11 rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azure-500 ${
               selected
-                ? "bg-white text-azure-600 shadow-sm dark:bg-gray-700 dark:text-azure-400"
+                ? "bg-white text-azure-400 shadow-sm dark:bg-gray-700 dark:text-azure-700"
                 : "bg-transparent text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200"
             }`}
           >

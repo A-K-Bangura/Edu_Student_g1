@@ -157,7 +157,7 @@ export const CoursePackCard = ({
         </p>
 
         {blockedMessage && (
-          <p className="mt-2 text-xs font-medium text-amber-600 dark:text-amber-400">
+          <p className="mt-2 text-xs font-medium text-amber-200 dark:text-amber-400">
             {blockedMessage}
           </p>
         )}

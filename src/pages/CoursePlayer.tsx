@@ -803,7 +803,7 @@ export const CoursePlayer = () => {
       blocks.push(
         <div
           key="submitting"
-          className="mt-4 p-4 bg-azure-50 dark:bg-azure-900/30 border border-azure-200 dark:border-azure-800 rounded-lg text-sm text-azure-700 dark:text-azure-200"
+          className="mt-4 p-4 bg-azure-900 dark:bg-azure-100/30 border border-azure-700 dark:border-azure-400/40 rounded-lg text-sm text-azure-200 dark:text-azure-800"
         >
           Submitting your answers...
         </div>
@@ -907,7 +907,7 @@ export const CoursePlayer = () => {
       blocks.push(
         <div
           key="progress-updating"
-          className="mt-4 p-4 bg-azure-50 dark:bg-azure-900/30 border border-azure-200 dark:border-azure-800 rounded-lg text-sm text-azure-700 dark:text-azure-200"
+          className="mt-4 p-4 bg-azure-900 dark:bg-azure-100/30 border border-azure-700 dark:border-azure-400/40 rounded-lg text-sm text-azure-200 dark:text-azure-800"
         >
           Syncing your course progress...
         </div>
@@ -918,7 +918,7 @@ export const CoursePlayer = () => {
       blocks.push(
         <div
           key="progress-queued"
-          className="mt-4 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg flex items-center gap-3 text-sm text-amber-700 dark:text-amber-300"
+          className="mt-4 p-4 bg-amber-900 dark:bg-amber-100/30 border border-amber-700 dark:border-amber-400/40 rounded-lg flex items-center gap-3 text-sm text-amber-200 dark:text-amber-800"
         >
           <WifiOff className="w-5 h-5 shrink-0" />
           <span>
@@ -1337,10 +1337,10 @@ export const CoursePlayer = () => {
       <PageShell showTopNav={false} showBottomNav={false}>
         <div className="flex justify-center items-center h-dvh bg-gray-50 dark:bg-gray-900">
           <div className="max-w-2xl w-full mx-4">
-            <div className="bg-white dark:bg-gray-800 border border-amber-200 dark:border-amber-800 rounded-lg shadow-lg p-8">
+            <div className="bg-white dark:bg-gray-800 border border-amber-700 dark:border-amber-400/40 rounded-lg shadow-lg p-8">
               <div className="flex items-start gap-4">
                 <div className="shrink-0">
-                  <AlertCircle className="w-12 h-12 text-amber-600 dark:text-amber-400" />
+                  <AlertCircle className="w-12 h-12 text-amber-300 dark:text-amber-400" />
                 </div>
                 <div className="flex-1">
                   <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
@@ -1354,7 +1354,7 @@ export const CoursePlayer = () => {
                       onClick={() =>
                         navigate(`/course/${courseId}?renew=1`, { replace: true })
                       }
-                      className="px-6 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg font-medium transition-colors"
+                      className="px-6 py-2 bg-amber-500 hover:bg-amber-600 text-gray-900 rounded-lg font-medium transition-colors"
                     >
                       Renew access
                     </button>
@@ -1413,7 +1413,7 @@ export const CoursePlayer = () => {
                           navigate(`/course/${courseId}`, { replace: true });
                         }
                       }}
-                      className="px-6 py-2 bg-azure-500 hover:bg-azure-600 text-white rounded-lg font-medium transition-colors"
+                      className="px-6 py-2 bg-azure-500 hover:bg-azure-400 text-white rounded-lg font-medium transition-colors"
                     >
                       Go to Next Available Lesson
                     </button>
@@ -1629,7 +1629,7 @@ export const CoursePlayer = () => {
                     onClick={handleNextMiniLesson}
                     disabled={nextButtonDisabled}
                     aria-label="Next screen"
-                    className="shrink-0 flex items-center justify-center w-11 h-11 bg-azure-500 hover:bg-azure-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+                    className="shrink-0 flex items-center justify-center w-11 h-11 bg-azure-500 hover:bg-azure-400 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -1726,9 +1726,9 @@ export const CoursePlayer = () => {
               </p>
             ) : null}
             {lessonCompletion?.coinsAwarded && (
-              <div className="flex items-center justify-center gap-3 mb-6 py-4 px-4 rounded-xl bg-gradient-to-r from-amber-100 to-amber-50 dark:from-amber-900/30 dark:to-amber-900/10 border border-amber-300 dark:border-amber-700">
+              <div className="flex items-center justify-center gap-3 mb-6 py-4 px-4 rounded-xl bg-gradient-to-r from-amber-900 to-amber-50 dark:from-amber-100/50 dark:to-amber-100/20 border border-amber-700 dark:border-amber-400/40">
                 <Coins className="w-8 h-8 text-amber-500 flex-shrink-0" />
-                <p className="text-lg font-bold text-amber-700 dark:text-amber-300">
+                <p className="text-lg font-bold text-amber-200 dark:text-amber-800">
                   +{lessonCompletion.coinsAwarded.amount} Vybe Coins earned!
                 </p>
               </div>
@@ -1760,7 +1760,7 @@ export const CoursePlayer = () => {
                 <p className="text-[.75rem] uppercase ml-2 inline-block tracking-wide text-gray-500 dark:text-gray-400">
                   XP Earned:
                 </p>
-                <p className="text-lg inline font-semibold text-amber-600 dark:text-amber-400">
+                <p className="text-lg inline font-semibold text-amber-200 dark:text-amber-400">
                   {lessonCompletion?.progress?.xp_earned ??
                     lessonCompletion?.progress?.xp_awarded ??
                     0}
@@ -1770,7 +1770,7 @@ export const CoursePlayer = () => {
                 <p className="text-xs uppercase inline-block tracking-wide text-gray-500 dark:text-gray-400">
                   Course Progress:
                 </p>
-                <p className="text-lg inline font-semibold text-azure-600 dark:text-azure-400">
+                <p className="text-lg inline font-semibold text-azure-400 dark:text-azure-700">
                   {(() => {
                     const raw =
                       lessonCompletion?.progress?.progress_percentage ??
@@ -1790,7 +1790,7 @@ export const CoursePlayer = () => {
                 <p className="text-xs uppercase inline-block tracking-wide text-gray-500 dark:text-gray-400">
                   Current Streak:
                 </p>
-                <p className="text-lg inline font-semibold text-rose-600 dark:text-rose-400">
+                <p className="text-lg inline font-semibold text-rose-400 dark:text-rose-700">
                   {lessonCompletion?.progress?.streak_count ?? 0}
                 </p>
               </div>
@@ -1812,7 +1812,7 @@ export const CoursePlayer = () => {
               <button
                 type="button"
                 onClick={handleCompletionContinue}
-                className="flex-1 px-6 py-3 bg-linear-to-r from-azure-500 to-blue-violet-600 hover:from-azure-600 hover:to-blue-violet-600 text-white rounded-xl font-semibold shadow-lg transition-transform transform hover:-translate-y-0.5"
+                className="flex-1 px-6 py-3 bg-linear-to-r from-azure-500 to-blue-violet-500 hover:from-azure-400 hover:to-blue-violet-400 text-white rounded-xl font-semibold shadow-lg transition-transform transform hover:-translate-y-0.5"
               >
                 {lessonCompletion?.courseCompleted || isLastLessonInCourse
                   ? "Finish"
@@ -1840,7 +1840,7 @@ export const CoursePlayer = () => {
                 <p className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
                   Course Progress
                 </p>
-                <p className="text-lg font-semibold text-azure-600 dark:text-azure-400">
+                <p className="text-lg font-semibold text-azure-400 dark:text-azure-700">
                   {(() => {
                     const raw =
                       courseProgress.progress_percentage ??
@@ -1856,7 +1856,7 @@ export const CoursePlayer = () => {
             <button
               type="button"
               onClick={handleCompletionContinue}
-              className="w-full px-6 py-3 bg-linear-to-r from-azure-500 to-blue-violet-600 hover:from-azure-600 hover:to-blue-violet-600 text-white rounded-xl font-semibold shadow-lg transition-transform transform hover:-translate-y-0.5"
+              className="w-full px-6 py-3 bg-linear-to-r from-azure-500 to-blue-violet-500 hover:from-azure-400 hover:to-blue-violet-400 text-white rounded-xl font-semibold shadow-lg transition-transform transform hover:-translate-y-0.5"
             >
               {isLastLessonInCourse ? "Finish" : "Continue Learning"}
             </button>
@@ -1866,8 +1866,8 @@ export const CoursePlayer = () => {
       {showCompletionModal && !lessonCompletion && lessonCompletionStatus === "queued" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
           <div className="relative z-10 w-full md:max-w-md mx-auto px-6 py-8 bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-white/40 dark:border-gray-700 text-center">
-            <div className="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mx-auto mb-4">
-              <WifiOff className="w-8 h-8 text-amber-600 dark:text-amber-400" />
+            <div className="w-16 h-16 rounded-full bg-amber-900 dark:bg-amber-100/50 flex items-center justify-center mx-auto mb-4">
+              <WifiOff className="w-8 h-8 text-amber-300 dark:text-amber-600" />
             </div>
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
               Saved Offline
@@ -1880,7 +1880,7 @@ export const CoursePlayer = () => {
             <button
               type="button"
               onClick={handleCompletionContinue}
-              className="w-full px-6 py-3 bg-linear-to-r from-azure-500 to-blue-violet-600 hover:from-azure-600 hover:to-blue-violet-600 text-white rounded-xl font-semibold shadow-lg transition-transform transform hover:-translate-y-0.5"
+              className="w-full px-6 py-3 bg-linear-to-r from-azure-500 to-blue-violet-500 hover:from-azure-400 hover:to-blue-violet-400 text-white rounded-xl font-semibold shadow-lg transition-transform transform hover:-translate-y-0.5"
             >
               Continue Learning
             </button>

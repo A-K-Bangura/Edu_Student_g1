@@ -41,9 +41,9 @@ const PACK_STATE_LABEL: Record<CoursePackState, string> = {
 };
 
 const PACK_STATE_COLOR: Record<CoursePackState, string> = {
-  pending: "bg-amber-100 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300",
+  pending: "bg-amber-900 text-amber-200 dark:bg-amber-100/30 dark:text-amber-800",
   active: "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-300",
-  exhausted: "bg-azure-100 text-azure-700 dark:bg-azure-900/20 dark:text-azure-300",
+  exhausted: "bg-azure-900 text-azure-200 dark:bg-azure-100/30 dark:text-azure-800",
   not_paid: "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300",
   expired: "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300",
 };
@@ -81,7 +81,7 @@ const PendingPackActions = ({ purchase }: { purchase: CoursePackPurchase }) => {
         type="button"
         onClick={() => resumeMutation.mutate()}
         disabled={resumeMutation.isPending}
-        className="text-sm font-semibold text-azure-600 hover:text-azure-700 disabled:opacity-60 dark:text-azure-400"
+        className="text-sm font-semibold text-azure-400 hover:text-azure-300 disabled:opacity-60 dark:text-azure-700 dark:hover:text-azure-800"
       >
         {resumeMutation.isPending ? "Resuming…" : "Resume payment"}
       </button>
@@ -121,7 +121,7 @@ const ReadyPackBanner = ({ purchase }: { purchase: CoursePackPurchase }) => {
             type="button"
             onClick={() => unlockMutation.mutate()}
             disabled={unlockMutation.isPending}
-            className="inline-flex items-center gap-2 rounded-xl bg-azure-500 px-4 py-2 text-sm font-semibold text-white hover:bg-azure-600 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-azure-500 px-4 py-2 text-sm font-semibold text-white hover:bg-azure-400 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Ticket className="h-4 w-4" aria-hidden />
             {unlockMutation.isPending
@@ -275,7 +275,7 @@ export const CoursePacks = () => {
                     <button
                       type="button"
                       onClick={() => purchaseQuery.refetch()}
-                      className="text-sm font-semibold text-azure-300 hover:text-azure-100 dark:text-azure-700"
+                      className="text-sm font-semibold text-azure-300 hover:text-azure-100 dark:text-azure-700 dark:hover:text-azure-900"
                     >
                       Check again
                     </button>
@@ -311,7 +311,7 @@ export const CoursePacks = () => {
         {accessOverviewQuery.data && accessOverviewQuery.data.expired_access.length > 0 && (
           <section className="mb-8 rounded-xl border border-amber-700 bg-amber-900 p-4 dark:border-amber-400/40 dark:bg-amber-100/20">
             <div className="mb-2 flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 text-amber-400 dark:text-amber-600" aria-hidden />
+              <AlertCircle className="h-4 w-4 text-amber-300 dark:text-amber-600" aria-hidden />
               <h2 className="text-sm font-bold text-amber-200 dark:text-amber-800">
                 Courses that need renewing
               </h2>
@@ -321,7 +321,7 @@ export const CoursePacks = () => {
                 <li key={entry.uuid}>
                   <Link
                     to={`/course/${entry.course.uuid}?renew=1`}
-                    className="text-sm font-medium text-amber-300 underline hover:text-amber-100 dark:text-amber-700 dark:hover:text-amber-900"
+                    className="text-sm font-medium text-amber-200 underline hover:text-amber-100 dark:text-amber-700 dark:hover:text-amber-900"
                   >
                     {entry.course.title}
                   </Link>
@@ -358,7 +358,7 @@ export const CoursePacks = () => {
               action={
                 <button
                   onClick={() => catalogQuery.refetch()}
-                  className="rounded-xl bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-azure-600"
+                  className="rounded-xl bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-azure-400"
                 >
                   Retry
                 </button>
@@ -433,7 +433,7 @@ export const CoursePacks = () => {
                       </div>
                       {p.pack_state === "pending" && <PendingPackActions purchase={p} />}
                       {p.pack_state === "expired" && p.lapsed_before_activation && (
-                        <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">
+                        <p className="mt-2 text-sm text-amber-200 dark:text-amber-400">
                           Payment received after the academic period closed — recorded, but
                           born expired.
                         </p>

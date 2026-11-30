@@ -28,7 +28,7 @@ export const StreakIndicator = ({
       <Flame className={`${sizeClasses[size]} text-rose-500`} />
       {showText && (
         <span
-          className={`font-semibold text-rose-600 dark:text-rose-400 ${textSizeClasses[size]}`}
+          className={`font-semibold text-rose-400 dark:text-rose-700 ${textSizeClasses[size]}`}
         >
           {days} Day{days !== 1 ? "s" : ""}
         </span>

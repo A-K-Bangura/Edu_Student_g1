@@ -34,8 +34,8 @@ const statusLabel: Record<ExchangeStatus, string> = {
 };
 
 const statusColor: Record<ExchangeStatus, string> = {
-  pending: "bg-amber-100 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300",
-  processing: "bg-azure-100 dark:bg-azure-900/20 text-azure-700 dark:text-azure-300",
+  pending: "bg-amber-900 dark:bg-amber-100/30 text-amber-200 dark:text-amber-800",
+  processing: "bg-azure-900 dark:bg-azure-100/30 text-azure-200 dark:text-azure-800",
   completed: "bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-300",
   rejected: "bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300",
   failed: "bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-300",
@@ -175,7 +175,7 @@ export const Wallet = () => {
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`flex items-center gap-2 px-6 py-3 font-semibold transition-colors whitespace-nowrap border-b-2 ${
                 activeTab === tab.id
-                  ? "border-azure-500 text-azure-600 dark:text-azure-400"
+                  ? "border-azure-500 text-azure-400 dark:text-azure-700"
                   : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-300"
               }`}
             >
@@ -239,7 +239,7 @@ export const Wallet = () => {
                   <button
                     onClick={openExchangeModal}
                     disabled={wallet.balance.available <= 0}
-                    className="px-6 py-3 bg-azure-500 hover:bg-azure-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition-colors"
+                    className="px-6 py-3 bg-azure-500 hover:bg-azure-400 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition-colors"
                   >
                     Exchange for Leones
                   </button>
@@ -436,7 +436,7 @@ export const Wallet = () => {
                 <button
                   type="submit"
                   disabled={exchangeMutation.isPending}
-                  className="flex-1 px-6 py-3 bg-azure-500 hover:bg-azure-600 disabled:bg-gray-400 text-white rounded-lg font-semibold transition-colors"
+                  className="flex-1 px-6 py-3 bg-azure-500 hover:bg-azure-400 disabled:bg-gray-400 text-white rounded-lg font-semibold transition-colors"
                 >
                   {exchangeMutation.isPending ? "Submitting..." : "Submit Request"}
                 </button>

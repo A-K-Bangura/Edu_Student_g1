@@ -122,7 +122,7 @@ const getGeneralError = (error: unknown): string | null => {
 
 const FieldError = ({ messages }: { messages?: string[] }) =>
   messages && messages.length > 0 ? (
-    <p className="mt-1 text-sm text-rose-600 dark:text-rose-400">{messages[0]}</p>
+    <p className="mt-1 text-sm text-rose-400 dark:text-rose-700">{messages[0]}</p>
   ) : null;
 
 /**
@@ -571,13 +571,13 @@ export const PostGigForm = ({ mode, initial }: PostGigFormProps) => {
                 />
               </label>
             )}
-            {uploadError && <p className="mt-1 text-sm text-rose-600 dark:text-rose-400">{uploadError}</p>}
+            {uploadError && <p className="mt-1 text-sm text-rose-400 dark:text-rose-700">{uploadError}</p>}
           </div>
         </div>
       </details>
 
       {generalError && (
-        <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+        <p role="alert" className="text-sm text-rose-400 dark:text-rose-700">
           {generalError}
         </p>
       )}

@@ -143,6 +143,45 @@ describe("Feed page", () => {
     expect(screen.queryByText("Unknown Author")).not.toBeInTheDocument();
   });
 
+  it("only links an author's http(s) addresses in their popup, never a javascript: one", async () => {
+    vi.mocked(getFeedPosts).mockResolvedValue(
+      page([
+        {
+          ...post,
+          author: {
+            ...post.author!,
+            // The tutor profile endpoint accepts any array here, unchecked.
+            social_links: {
+              linkedin: "https://linkedin.com/in/amara",
+              github: "github.com/amara",
+              website: "javascript:alert(document.cookie)",
+              other: "data:text/html,<script>alert(1)</script>",
+              // A stored null must not become a link to "https://null".
+              tiktok: null as unknown as string,
+            },
+          },
+        },
+      ])
+    );
+
+    renderFeed();
+    await userEvent.click(
+      (await screen.findAllByRole("button", { name: "Amara Kamara" }))[1]
+    );
+
+    expect(
+      screen.getByRole("link", { name: "https://linkedin.com/in/amara" })
+    ).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByRole("link", { name: "github.com/amara" })).toHaveAttribute(
+      "href",
+      "https://github.com/amara"
+    );
+    for (const link of screen.getAllByRole("link")) {
+      expect(link.getAttribute("href")).not.toMatch(/^(javascript|data):|\/\/null/i);
+    }
+    expect(screen.queryByText(/javascript:|data:text/)).not.toBeInTheDocument();
+  });
+
   it("renders a post body once when the API sends both content_html and content_text", async () => {
     // §41 returns the same body in both fields.
     vi.mocked(getFeedPosts).mockResolvedValue(

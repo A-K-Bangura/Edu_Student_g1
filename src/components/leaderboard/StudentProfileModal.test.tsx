@@ -285,6 +285,35 @@ describe("StudentProfileModal — links", () => {
     );
   });
 
+  it("shows all seven platforms a student can save", async () => {
+    vi.mocked(getStudentProfile).mockResolvedValue(
+      fullProfile({
+        social_links: {
+          linkedin: "https://linkedin.com/in/a",
+          twitter: "https://x.com/a",
+          github: "https://github.com/a",
+          portfolio: "https://a.dev",
+          facebook: "https://facebook.com/a",
+          instagram: "https://instagram.com/a",
+          tiktok: "https://tiktok.com/@a",
+        },
+      })
+    );
+    renderModal();
+    await screen.findByRole("link", { name: "LinkedIn" });
+
+    for (const [label, href] of [
+      ["Twitter", "https://x.com/a"],
+      ["GitHub", "https://github.com/a"],
+      ["Portfolio", "https://a.dev/"],
+      ["Facebook", "https://facebook.com/a"],
+      ["Instagram", "https://instagram.com/a"],
+      ["TikTok", "https://tiktok.com/@a"],
+    ]) {
+      expect(screen.getByRole("link", { name: label })).toHaveAttribute("href", href);
+    }
+  });
+
   it("never renders a javascript: link that another student could tap", async () => {
     renderModal();
     await screen.findByRole("link", { name: "LinkedIn" });

@@ -21,7 +21,7 @@ const statusLabel: Record<ResourcePurchaseStatus, string> = {
 };
 
 const statusColor: Record<ResourcePurchaseStatus, string> = {
-  pending: "bg-amber-100 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300",
+  pending: "bg-amber-900 text-amber-200 dark:bg-amber-100/30 dark:text-amber-800",
   succeeded: "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-300",
   cancelled: "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300",
   expired: "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300",
@@ -72,7 +72,7 @@ const PendingPurchaseActions = ({ purchase }: { purchase: ResourcePurchase }) =>
       <button
         type="button"
         onClick={checkStatus}
-        className="text-sm font-semibold text-azure-600 hover:text-azure-700 dark:text-azure-400"
+        className="text-sm font-semibold text-azure-400 hover:text-azure-300 dark:text-azure-700 dark:hover:text-azure-800"
       >
         Check status
       </button>
@@ -81,7 +81,7 @@ const PendingPurchaseActions = ({ purchase }: { purchase: ResourcePurchase }) =>
           type="button"
           onClick={() => resumeMutation.mutate()}
           disabled={resumeMutation.isPending}
-          className="text-sm font-semibold text-azure-600 hover:text-azure-700 disabled:opacity-60 dark:text-azure-400"
+          className="text-sm font-semibold text-azure-400 hover:text-azure-300 disabled:opacity-60 dark:text-azure-700 dark:hover:text-azure-800"
         >
           {resumeMutation.isPending ? "Resuming…" : "Resume payment"}
         </button>
@@ -144,7 +144,7 @@ export const ResourcePurchases = () => {
             action={
               <Link
                 to="/resources"
-                className="inline-block rounded-xl bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-azure-600"
+                className="inline-block rounded-xl bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-azure-400"
               >
                 Browse resources
               </Link>

@@ -265,7 +265,7 @@ export const Opportunities = () => {
               key={chip.key}
               type="button"
               onClick={chip.onRemove}
-              className="inline-flex items-center gap-1.5 rounded-full bg-blue-violet-900 px-3 py-1.5 text-sm font-medium text-blue-violet-500 transition-colors hover:bg-blue-violet-800 dark:bg-blue-violet-100 dark:text-blue-violet-700"
+              className="inline-flex items-center gap-1.5 rounded-full bg-blue-violet-900 px-3 py-1.5 text-sm font-medium text-blue-violet-300 transition-colors hover:bg-blue-violet-800 dark:bg-blue-violet-100 dark:text-blue-violet-700 dark:hover:bg-blue-violet-200"
             >
               {chip.label}
               <X className="h-3.5 w-3.5" aria-hidden />

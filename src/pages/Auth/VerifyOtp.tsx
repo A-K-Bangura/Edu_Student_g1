@@ -136,7 +136,7 @@ export const VerifyOtp = () => {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-azure-500 hover:bg-azure-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-3 px-4 rounded-lg font-semibold transition-colors shadow-md hover:shadow-lg"
+          className="w-full bg-azure-500 hover:bg-azure-400 disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-3 px-4 rounded-lg font-semibold transition-colors shadow-md hover:shadow-lg"
         >
           {isLoading ? "Verifying..." : "Verify"}
         </button>
@@ -150,7 +150,7 @@ export const VerifyOtp = () => {
         <button
           onClick={handleResend}
           disabled={!canResend}
-          className="text-azure-500 hover:text-azure-600 font-semibold text-sm disabled:text-gray-400"
+          className="text-azure-500 hover:text-azure-400 dark:hover:text-azure-600 font-semibold text-sm disabled:text-gray-400"
         >
           {canResend ? "Resend Code" : `Resend in ${countdown}s`}
         </button>
