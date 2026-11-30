@@ -121,18 +121,18 @@ export const Leaderboard = () => {
 
   const getRankIcon = (rank: number) => {
     if (rank === 1)
-      return <Trophy className="w-4 h-4 md:w-6 md:h-6 text-amber-500" />;
+      return <Trophy className="w-4 h-4 md:w-6 md:h-6 text-amber-100" />;
     if (rank === 2)
       return <Medal className="w-4 h-4 md:w-6 md:h-6 text-gray-400" />;
     if (rank === 3)
-      return <Medal className="w-4 h-4 md:w-6 md:h-6 text-amber-600" />;
+      return <Medal className="w-4 h-4 md:w-6 md:h-6 text-amber-100" />;
     return null;
   };
 
   const getRankBadgeColor = (rank: number) => {
     if (rank === 1) return "from-amber-500 to-amber-600";
     if (rank === 2) return "from-gray-300 to-gray-400";
-    if (rank === 3) return "from-amber-700 to-amber-800";
+    if (rank === 3) return "from-amber-400 to-amber-300";
     return "from-gray-400 to-gray-500";
   };
 

@@ -426,7 +426,7 @@ export const Roadmaps = () => {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="rounded-xl bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-azure-600"
+                    className="rounded-xl bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-azure-400"
                   >
                     Clear filters
                   </button>
@@ -441,7 +441,7 @@ export const Roadmaps = () => {
                   <span className="own-links">
                     <Link
                       to="/courses"
-                      className="inline-block rounded-xl bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-azure-600"
+                      className="inline-block rounded-xl bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-azure-400"
                     >
                       Browse courses
                     </Link>

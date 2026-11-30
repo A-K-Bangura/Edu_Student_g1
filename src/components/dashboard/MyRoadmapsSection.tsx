@@ -38,7 +38,7 @@ export const MyRoadmapsSection = () => {
         <span className="own-links">
           <Link
             to="/roadmaps"
-            className="text-azure-500 hover:text-azure-600 flex items-center gap-2 text-sm font-medium"
+            className="text-azure-500 hover:text-azure-400 dark:hover:text-azure-600 flex items-center gap-2 text-sm font-medium"
           >
             See all <ArrowRight className="w-4 h-4" aria-hidden />
           </Link>

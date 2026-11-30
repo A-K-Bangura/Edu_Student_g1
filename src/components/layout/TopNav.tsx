@@ -69,7 +69,7 @@ export const TopNav = () => {
               <Link
                 key={item.key ?? item.path}
                 to={item.path}
-                className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-azure-500 dark:hover:text-azure-400 transition-colors"
+                className="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-azure-500 dark:hover:text-azure-700 transition-colors"
               >
                 <item.icon className="w-5 h-5" />
                 <span className="font-medium">{item.label}</span>

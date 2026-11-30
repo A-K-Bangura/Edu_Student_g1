@@ -33,7 +33,7 @@ export const SegmentedToggle = ({
           onClick={() => onChange(option.value)}
           className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition-colors ${
             selected
-              ? "bg-white text-azure-600 shadow-sm dark:bg-gray-700 dark:text-azure-400"
+              ? "bg-white text-azure-400 shadow-sm dark:bg-gray-700 dark:text-azure-700"
               : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
           }`}
         >

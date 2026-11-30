@@ -25,7 +25,7 @@ const TABS: readonly TabConfig[] = [
     label: "Opportunities",
     heading: "Opportunities",
     subtitle: "Discover scholarships, internships, programs, and more.",
-    activeClass: "text-blue-violet-500 border-blue-violet-500",
+    activeClass: "text-blue-violet-500 border-blue-violet-500 dark:text-blue-violet-700 dark:border-blue-violet-700",
   },
   {
     path: "/feed/gigs",

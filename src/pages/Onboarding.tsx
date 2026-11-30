@@ -788,7 +788,7 @@ export const Onboarding = () => {
               <button
                 onClick={handleNext}
                 disabled={!validateStep() || submitMutation.isPending}
-                className="px-6 py-2 bg-azure-500 hover:bg-azure-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition-colors flex items-center gap-2 shadow-md hover:shadow-lg"
+                className="px-6 py-2 bg-azure-500 hover:bg-azure-400 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition-colors flex items-center gap-2 shadow-md hover:shadow-lg"
               >
                 {submitMutation.isPending
                   ? "Submitting..."

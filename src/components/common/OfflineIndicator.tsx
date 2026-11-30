@@ -39,7 +39,7 @@ export const OfflineIndicator = () => {
   if (isOnline && !syncInProgress) return null;
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[100] bg-amber-500 text-white px-4 py-3 flex items-center justify-center gap-2 shadow-lg">
+    <div className="fixed top-0 left-0 right-0 z-[100] bg-amber-500 text-gray-900 px-4 py-3 flex items-center justify-center gap-2 shadow-lg">
       {isOnline ? (
         <>
           <Wifi className="w-5 h-5" />

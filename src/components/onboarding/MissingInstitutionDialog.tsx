@@ -29,7 +29,7 @@ interface MissingInstitutionDialogProps {
 type Status = "idle" | "sending" | "opened" | "failed";
 
 const primaryClass =
-  "inline-flex min-h-11 items-center justify-center rounded-lg bg-azure-500 px-5 py-2 font-semibold text-white shadow-md transition-colors hover:bg-azure-600";
+  "inline-flex min-h-11 items-center justify-center rounded-lg bg-azure-500 px-5 py-2 font-semibold text-white shadow-md transition-colors hover:bg-azure-400";
 const disabledClass =
   "inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded-lg bg-gray-400 px-5 py-2 font-semibold text-white";
 const secondaryClass =
@@ -163,7 +163,7 @@ export const MissingInstitutionDialog = ({
         {status === "failed" && (
           <p
             role="alert"
-            className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-800 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-300"
+            className="rounded-lg border border-amber-700 bg-amber-900 p-3 text-amber-200 dark:border-amber-400/40 dark:bg-amber-100/30 dark:text-amber-800"
           >
             WhatsApp support isn't available right now. Your progress is saved
             on this device — please come back and try again a little later.

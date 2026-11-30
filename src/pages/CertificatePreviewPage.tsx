@@ -255,7 +255,7 @@ export const CertificatePreviewPage = () => {
               <button
                 type="button"
                 onClick={() => setCustomName(null)}
-                className="mt-2 inline-flex min-h-11 items-center gap-2 bg-transparent p-0 text-sm font-semibold text-azure-600 hover:underline dark:text-azure-400"
+                className="mt-2 inline-flex min-h-11 items-center gap-2 bg-transparent p-0 text-sm font-semibold text-azure-400 hover:underline dark:text-azure-700"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 {profileName ? "Reset to profile name" : "Clear name"}

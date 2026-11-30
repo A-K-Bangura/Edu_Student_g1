@@ -49,7 +49,7 @@ export const InstallPrompt = () => {
               <button
                 type="button"
                 onClick={() => void install()}
-                className="mt-2 rounded-lg bg-azure-500 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-azure-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-azure-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-800"
+                className="mt-2 rounded-lg bg-azure-500 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-azure-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-azure-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-800"
               >
                 Install app
               </button>

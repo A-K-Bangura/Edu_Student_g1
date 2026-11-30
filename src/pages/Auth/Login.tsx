@@ -169,7 +169,7 @@ export const Login = () => {
                     </p>
                     <Link
                       to="/auth/signup"
-                      className="text-xs text-azure-600 dark:text-azure-400 hover:text-azure-700 dark:hover:text-azure-300 font-semibold underline"
+                      className="text-xs text-azure-400 dark:text-azure-700 hover:text-azure-300 dark:hover:text-azure-800 font-semibold underline"
                     >
                       Sign up here
                     </Link>
@@ -180,7 +180,7 @@ export const Login = () => {
                   <div className="mt-3 pt-3 border-t border-red-200 dark:border-red-800">
                     <Link
                       to="/auth/forgot-password"
-                      className="text-xs text-azure-600 dark:text-azure-400 hover:text-azure-700 dark:hover:text-azure-300 font-semibold underline"
+                      className="text-xs text-azure-400 dark:text-azure-700 hover:text-azure-300 dark:hover:text-azure-800 font-semibold underline"
                     >
                       Forgot your password?
                     </Link>
@@ -321,7 +321,7 @@ export const Login = () => {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-azure-500 hover:bg-azure-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-3 px-4 rounded-lg font-semibold transition-colors shadow-md hover:shadow-lg"
+          className="w-full bg-azure-500 hover:bg-azure-400 disabled:bg-gray-400 disabled:cursor-not-allowed text-white py-3 px-4 rounded-lg font-semibold transition-colors shadow-md hover:shadow-lg"
         >
           {isLoading ? "Signing in..." : "Sign In"}
         </button>
@@ -332,7 +332,7 @@ export const Login = () => {
         Don't have an account?{" "}
         <Link
           to="/auth/signup"
-          className="text-azure-500 hover:text-azure-600 font-semibold"
+          className="text-azure-500 hover:text-azure-400 dark:hover:text-azure-600 font-semibold"
         >
           Sign up
         </Link>

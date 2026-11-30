@@ -178,7 +178,7 @@ export const CertificateActions = ({ data, format, status, image, preparePdf }: 
           type="button"
           onClick={() => void copyCaption()}
           disabled={!ready}
-          className="inline-flex min-h-11 items-center gap-2 bg-transparent p-0 text-sm font-semibold text-azure-600 underline-offset-2 hover:underline disabled:opacity-50 dark:text-azure-400"
+          className="inline-flex min-h-11 items-center gap-2 bg-transparent p-0 text-sm font-semibold text-azure-400 underline-offset-2 hover:underline disabled:opacity-50 dark:text-azure-700"
         >
           <Copy className="h-4 w-4" aria-hidden="true" />
           Copy caption

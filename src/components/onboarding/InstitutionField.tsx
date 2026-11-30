@@ -145,7 +145,7 @@ export const InstitutionField = ({
           <button
             type="button"
             onClick={onNeedHelp}
-            className="min-h-9 bg-transparent p-0 font-semibold text-azure-500 hover:text-azure-600 underline underline-offset-2"
+            className="min-h-9 bg-transparent p-0 font-semibold text-azure-500 hover:text-azure-400 dark:hover:text-azure-600 underline underline-offset-2"
           >
             Can't find your {kind}?
           </button>

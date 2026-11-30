@@ -632,7 +632,7 @@ export const Feed = () => {
               )}
               <button
                 onClick={handleClearSearch}
-                className="text-azure-500 hover:text-azure-600 text-sm font-medium"
+                className="text-azure-500 hover:text-azure-400 dark:hover:text-azure-600 text-sm font-medium"
               >
                 Clear search
               </button>
@@ -741,7 +741,7 @@ export const Feed = () => {
                       {post.tags.map((tag: string, index: number) => (
                         <span
                           key={index}
-                          className="px-2 py-1 bg-azure-100 dark:bg-azure-900/20 text-azure-700 dark:text-azure-300 rounded text-sm"
+                          className="px-2 py-1 bg-azure-900 dark:bg-azure-100/30 text-azure-200 dark:text-azure-800 rounded text-sm"
                         >
                           #{tag}
                         </span>
@@ -757,8 +757,8 @@ export const Feed = () => {
                     disabled={likeMutation.isPending}
                     className={`flex items-center gap-2 transition-colors ${
                       post.has_liked
-                        ? "text-rose-600 dark:text-rose-400"
-                        : "text-gray-600 dark:text-gray-400 hover:text-rose-600 dark:hover:text-rose-400"
+                        ? "text-rose-400 dark:text-rose-700"
+                        : "text-gray-600 dark:text-gray-400 hover:text-rose-400 dark:hover:text-rose-700"
                     }`}
                   >
                     <Heart
@@ -792,7 +792,7 @@ export const Feed = () => {
                         }
                       }
                     }}
-                    className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-azure-600 dark:hover:text-azure-400 transition-colors"
+                    className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-azure-400 dark:hover:text-azure-700 transition-colors"
                   >
                     <MessageCircle className="w-5 h-5" />
                     <span className="font-medium">
@@ -802,7 +802,7 @@ export const Feed = () => {
                   <button
                     onClick={() => handleShare(post)}
                     disabled={shareMutation.isPending}
-                    className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-azure-600 dark:hover:text-azure-400 transition-colors"
+                    className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-azure-400 dark:hover:text-azure-700 transition-colors"
                   >
                     <Share2 className="w-5 h-5" />
                     <span className="font-medium">
@@ -880,7 +880,7 @@ export const Feed = () => {
                       <button
                         type="submit"
                         disabled={addCommentMutation.isPending}
-                        className="px-4 py-2 bg-azure-500 text-white rounded-lg hover:bg-azure-600 disabled:opacity-50"
+                        className="px-4 py-2 bg-azure-500 text-white rounded-lg hover:bg-azure-400 disabled:opacity-50"
                       >
                         Comment
                       </button>
@@ -1000,7 +1000,7 @@ export const Feed = () => {
               </p>
             )}
             {activeAuthor.social_links && (
-              <div className="mt-4 space-y-1 text-sm text-azure-600 dark:text-azure-400">
+              <div className="mt-4 space-y-1 text-sm text-azure-400 dark:text-azure-700">
                 {Object.entries(activeAuthor.social_links).map(
                   ([k, v]) => (
                     <div key={k} className="truncate">
@@ -1058,7 +1058,7 @@ export const Feed = () => {
             <div className="space-y-3">
               <button
                 onClick={handleGoToCourses}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-azure-500 hover:bg-azure-600 text-white rounded-lg font-semibold transition-colors"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-azure-500 hover:bg-azure-400 text-white rounded-lg font-semibold transition-colors"
               >
                 <BookOpen className="w-5 h-5" />
                 Go to Courses
@@ -1067,7 +1067,7 @@ export const Feed = () => {
               <button
                 onClick={handleExchangeXP}
                 disabled={!canExchangeXP || exchangeXpMutation.isPending}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition-colors"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed text-gray-900 disabled:text-white rounded-lg font-semibold transition-colors"
               >
                 <Coins className="w-5 h-5" />
                 {exchangeXpMutation.isPending
@@ -1100,7 +1100,7 @@ export const Feed = () => {
             </p>
             <button
               onClick={() => setShowLockModal(true)}
-              className="px-4 py-2 bg-azure-500 hover:bg-azure-600 text-white rounded-lg font-semibold transition-colors"
+              className="px-4 py-2 bg-azure-500 hover:bg-azure-400 text-white rounded-lg font-semibold transition-colors"
             >
               Unlock Feed
             </button>

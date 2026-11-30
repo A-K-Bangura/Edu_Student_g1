@@ -510,8 +510,8 @@ export const Resources = () => {
               purchaseBanner === "success"
                 ? "bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-300"
                 : purchaseBanner === "processing"
-                  ? "bg-azure-50 text-azure-800 dark:bg-azure-900/20 dark:text-azure-300"
-                  : "bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300"
+                  ? "border border-azure-700 bg-azure-900 text-azure-200 dark:border-azure-400/40 dark:bg-azure-100/30 dark:text-azure-800"
+                  : "border border-amber-700 bg-amber-900 text-amber-200 dark:border-amber-400/40 dark:bg-amber-100/30 dark:text-amber-800"
             }`}
           >
             <div className="text-sm font-medium">
@@ -572,7 +572,7 @@ export const Resources = () => {
                 key={chip.key}
                 type="button"
                 onClick={chip.onRemove}
-                className="inline-flex items-center gap-1.5 rounded-full bg-azure-50 px-3 py-1.5 text-sm font-medium text-azure-700 transition-colors hover:bg-azure-100 dark:bg-azure-900/20 dark:text-azure-300 dark:hover:bg-azure-900/30"
+                className="inline-flex items-center gap-1.5 rounded-full bg-azure-900 px-3 py-1.5 text-sm font-medium text-azure-200 transition-colors hover:bg-azure-800 dark:bg-azure-100/30 dark:text-azure-800 dark:hover:bg-azure-100/60"
               >
                 {chip.label}
                 <X className="h-3.5 w-3.5" aria-hidden />
@@ -642,7 +642,7 @@ export const Resources = () => {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="rounded-xl bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-azure-600"
+                  className="rounded-xl bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-azure-400"
                 >
                   Clear filters
                 </button>

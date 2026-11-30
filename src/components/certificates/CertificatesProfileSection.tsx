@@ -34,7 +34,7 @@ export const CertificatesProfileSection = () => {
         </h2>
         <Link
           to="/profile/certificates"
-          className="own-links inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-azure-600 dark:text-azure-400"
+          className="own-links inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-azure-400 dark:text-azure-700"
         >
           View all
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -68,14 +68,14 @@ export const CertificatesProfileSection = () => {
       ) : collection.exhausted ? (
         <p className="text-sm text-gray-600 dark:text-gray-400">
           Your certificates will appear here when you complete a course.{" "}
-          <Link to="/courses" className="own-links font-semibold text-azure-600 dark:text-azure-400">
+          <Link to="/courses" className="own-links font-semibold text-azure-400 dark:text-azure-700">
             Browse courses
           </Link>
         </p>
       ) : (
         <p className="text-sm text-gray-600 dark:text-gray-400">
           We haven't found a completed course in the courses checked so far.{" "}
-          <Link to="/profile/certificates" className="own-links font-semibold text-azure-600 dark:text-azure-400">
+          <Link to="/profile/certificates" className="own-links font-semibold text-azure-400 dark:text-azure-700">
             Check more courses
           </Link>
         </p>

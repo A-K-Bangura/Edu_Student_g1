@@ -29,7 +29,7 @@ export const GigCard = ({ gig }: GigCardProps) => {
 
       <div className="min-w-0 flex-1">
         <div className="mb-1.5 flex items-center gap-2">
-          <span className="rounded-full bg-aquamarine-900 px-2.5 py-0.5 text-xs font-semibold text-aquamarine-200 dark:bg-aquamarine-100 dark:text-aquamarine-300">
+          <span className="rounded-full bg-aquamarine-900 px-2.5 py-0.5 text-xs font-semibold text-aquamarine-200 dark:bg-aquamarine-100 dark:text-aquamarine-700">
             {gig.category.name}
           </span>
           {gig.viewer?.has_expressed_interest && (

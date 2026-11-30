@@ -528,7 +528,7 @@ export const Courses = () => {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-transparent px-1 py-1 text-sm font-semibold text-azure-500 transition-colors hover:text-azure-600 dark:text-azure-700 dark:hover:text-azure-800"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-transparent px-1 py-1 text-sm font-semibold text-azure-500 transition-colors hover:text-azure-400 dark:text-azure-700 dark:hover:text-azure-800"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden />
               Back to discovery
@@ -748,7 +748,7 @@ export const Courses = () => {
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="rounded-xl bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-azure-600"
+                  className="rounded-xl bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-azure-400"
                 >
                   Reset filters
                 </button>

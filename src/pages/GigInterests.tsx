@@ -101,7 +101,7 @@ export const GigInterests = () => {
               onClick={() => setWorkedWithFilter(option.value)}
               className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition-colors ${
                 workedWithFilter === option.value
-                  ? "bg-white text-aquamarine-200 shadow-sm dark:bg-gray-700 dark:text-aquamarine-300"
+                  ? "bg-white text-aquamarine-200 shadow-sm dark:bg-gray-700 dark:text-aquamarine-500"
                   : "text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200"
               }`}
             >
@@ -153,7 +153,7 @@ export const GigInterests = () => {
                     <div className="min-w-0">
                       <Link
                         to={`/feed/gigs/${item.gig.uuid}`}
-                        className="font-semibold text-gray-900 hover:text-aquamarine-200 dark:text-white"
+                        className="font-semibold text-gray-900 hover:text-aquamarine-200 dark:text-white dark:hover:text-aquamarine-500"
                       >
                         {item.gig.title}
                       </Link>
@@ -177,7 +177,7 @@ export const GigInterests = () => {
                     <div className="flex shrink-0 flex-col items-end gap-2">
                       <Link
                         to={`/feed/gigs/${item.gig.uuid}`}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-aquamarine-200 hover:text-aquamarine-300"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-aquamarine-200 hover:text-aquamarine-100 dark:text-aquamarine-500 dark:hover:text-aquamarine-700"
                       >
                         <MessageSquare className="h-4 w-4" aria-hidden />
                         Contact again
@@ -221,7 +221,7 @@ export const GigInterests = () => {
             />
           </div>
           {rateError && (
-            <p role="alert" className="text-sm text-rose-600 dark:text-rose-400">
+            <p role="alert" className="text-sm text-rose-400 dark:text-rose-700">
               {rateError}
             </p>
           )}

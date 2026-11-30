@@ -334,7 +334,7 @@ export const Profile = () => {
               onClick={() => setActiveTab(tab.id as typeof activeTab)}
               className={`flex items-center gap-2 px-6 py-3 font-semibold transition-colors whitespace-nowrap border-b-2 ${
                 activeTab === tab.id
-                  ? "border-azure-500 text-azure-600 dark:text-azure-400"
+                  ? "border-azure-500 text-azure-400 dark:text-azure-700"
                   : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-300"
               }`}
             >
@@ -642,8 +642,8 @@ export const Profile = () => {
                               <p
                                 className={`font-bold ${
                                   dashActivity.xp_change >= 0
-                                    ? "text-amber-500"
-                                    : "text-rose-500"
+                                    ? "text-amber-200 dark:text-amber-500"
+                                    : "text-rose-400 dark:text-rose-800"
                                 }`}
                               >
                                 {dashActivity.xp_change >= 0 ? "+" : ""}
@@ -688,7 +688,7 @@ export const Profile = () => {
                             </div>
                           </div>
                           <div className="text-right">
-                            <p className="font-bold text-amber-500">
+                            <p className="font-bold text-amber-200 dark:text-amber-500">
                               +{profileActivity.xp_earned} XP
                             </p>
                           </div>
@@ -780,7 +780,7 @@ export const Profile = () => {
                   {achievementsData.achievements.map((achievement) => (
                     <div
                       key={achievement.id}
-                      className="flex items-center gap-4 p-4 rounded-lg border-2 transition-colors bg-amber-50 dark:bg-amber-900/20 border-amber-500"
+                      className="flex items-center gap-4 p-4 rounded-lg border-2 transition-colors bg-amber-50 dark:bg-amber-100/30 border-amber-500"
                     >
                       {achievement.icon_url ? (
                         <img
@@ -798,7 +798,7 @@ export const Profile = () => {
                           <p className="font-semibold text-gray-900 dark:text-white">
                             {achievement.name}
                           </p>
-                          <span className="text-xs bg-amber-500 text-white px-2 py-1 rounded">
+                          <span className="text-xs bg-amber-500 text-gray-900 px-2 py-1 rounded">
                             Earned
                           </span>
                         </div>
@@ -850,7 +850,7 @@ export const Profile = () => {
                 </h2>
                 <button
                   onClick={() => setIsEditModalOpen(true)}
-                  className="flex items-center gap-2 px-4 py-2 bg-azure-500 hover:bg-azure-600 text-white rounded-lg font-semibold transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 bg-azure-500 hover:bg-azure-400 text-white rounded-lg font-semibold transition-colors"
                 >
                   <Edit className="w-4 h-4" />
                   Edit Profile
@@ -1023,7 +1023,7 @@ export const Profile = () => {
                     disabled={
                       updatePreferencesMutation.isPending || !preferencesChanged
                     }
-                    className="inline-flex items-center justify-center px-6 py-3 bg-azure-500 hover:bg-azure-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition-colors"
+                    className="inline-flex items-center justify-center px-6 py-3 bg-azure-500 hover:bg-azure-400 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition-colors"
                   >
                     {updatePreferencesMutation.isPending
                       ? "Saving..."
@@ -1038,7 +1038,7 @@ export const Profile = () => {
                 </div>
 
                 {preferenceErrorMessage && (
-                  <p className="text-sm text-rose-600 dark:text-rose-400">
+                  <p className="text-sm text-rose-400 dark:text-rose-700">
                     {preferenceErrorMessage}
                   </p>
                 )}
@@ -1051,7 +1051,7 @@ export const Profile = () => {
               </h2>
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-2 px-6 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-lg font-semibold transition-colors w-full"
+                className="flex items-center gap-2 px-6 py-3 bg-rose-500 hover:bg-rose-400 text-white rounded-lg font-semibold transition-colors w-full"
               >
                 <LogOut className="w-5 h-5" />
                 Log Out
@@ -1238,7 +1238,7 @@ export const Profile = () => {
                           !interestInput.trim() ||
                           (editFormData.interests?.length || 0) >= 10
                         }
-                        className="px-4 py-2 bg-azure-500 hover:bg-azure-600 disabled:bg-gray-400 text-white rounded-lg font-semibold transition-colors"
+                        className="px-4 py-2 bg-azure-500 hover:bg-azure-400 disabled:bg-gray-400 text-white rounded-lg font-semibold transition-colors"
                       >
                         Add
                       </button>
@@ -1247,13 +1247,13 @@ export const Profile = () => {
                       {editFormData.interests?.map((interest, index) => (
                         <span
                           key={index}
-                          className="inline-flex items-center gap-1 px-3 py-1 bg-azure-100 dark:bg-azure-900/30 text-azure-700 dark:text-azure-300 rounded-full text-sm"
+                          className="inline-flex items-center gap-1 px-3 py-1 bg-azure-900 dark:bg-azure-100/30 text-azure-200 dark:text-azure-800 rounded-full text-sm"
                         >
                           {interest}
                           <button
                             type="button"
                             onClick={() => handleRemoveInterest(index)}
-                            className="hover:text-azure-900 dark:hover:text-azure-100"
+                            className="hover:text-azure-100 dark:hover:text-azure-900"
                           >
                             <X className="w-3 h-3" />
                           </button>
@@ -1597,7 +1597,7 @@ export const Profile = () => {
                   <button
                     type="submit"
                     disabled={updateProfileMutation.isPending}
-                    className="flex-1 px-6 py-3 bg-azure-500 hover:bg-azure-600 disabled:bg-gray-400 text-white rounded-lg font-semibold transition-colors"
+                    className="flex-1 px-6 py-3 bg-azure-500 hover:bg-azure-400 disabled:bg-gray-400 text-white rounded-lg font-semibold transition-colors"
                   >
                     {updateProfileMutation.isPending
                       ? "Saving..."

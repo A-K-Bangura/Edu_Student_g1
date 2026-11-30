@@ -132,7 +132,7 @@ export const UnlockChoiceModal = ({
                     type="button"
                     onClick={() => unlockMutation.mutate()}
                     disabled={unlockMutation.isPending}
-                    className="min-h-11 flex-1 rounded-xl bg-azure-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-azure-600 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="min-h-11 flex-1 rounded-xl bg-azure-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-azure-400 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {unlockMutation.isPending ? "Unlocking…" : "Confirm"}
                   </button>
@@ -151,7 +151,7 @@ export const UnlockChoiceModal = ({
                 type="button"
                 onClick={() => setConfirmingUnlock(true)}
                 disabled={anyMutationPending}
-                className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-azure-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-azure-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-azure-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-azure-400 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Ticket className="h-4 w-4" aria-hidden />
                 Use 1 unlock
@@ -185,7 +185,7 @@ export const UnlockChoiceModal = ({
                 type="button"
                 onClick={() => enrollMutation.mutate()}
                 disabled={anyMutationPending}
-                className="min-h-11 w-full shrink-0 rounded-xl border-2 border-azure-500 px-5 text-sm font-semibold text-azure-600 transition-colors hover:bg-azure-900 disabled:cursor-not-allowed disabled:opacity-60 dark:text-azure-700 dark:hover:bg-azure-100/30 sm:w-auto"
+                className="min-h-11 w-full shrink-0 rounded-xl border-2 border-azure-500 px-5 text-sm font-semibold text-azure-300 transition-colors hover:bg-azure-900 disabled:cursor-not-allowed disabled:opacity-60 dark:text-azure-700 dark:hover:bg-azure-100/30 sm:w-auto"
               >
                 {enrollMutation.isPending ? "Preparing checkout…" : "Continue with this course"}
               </button>
@@ -199,7 +199,7 @@ export const UnlockChoiceModal = ({
         )}
 
         {access.validity?.blocked_reason && (
-          <p className="text-sm font-medium text-amber-600 dark:text-amber-400">
+          <p className="text-sm font-medium text-amber-200 dark:text-amber-400">
             {new ApiError("", access.validity.blocked_reason).getUserFriendlyMessage()}
           </p>
         )}

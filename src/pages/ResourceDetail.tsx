@@ -68,14 +68,14 @@ export const ResourceDetail = () => {
                   <button
                     type="button"
                     onClick={() => detailQuery.refetch()}
-                    className="rounded-xl bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-azure-600"
+                    className="rounded-xl bg-azure-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-azure-400"
                   >
                     Try again
                   </button>
                 )}
                 <Link
                   to="/resources"
-                  className="text-sm font-semibold text-azure-600 hover:text-azure-700 dark:text-azure-400"
+                  className="text-sm font-semibold text-azure-400 hover:text-azure-300 dark:text-azure-700 dark:hover:text-azure-800"
                 >
                   Back to resources
                 </Link>
@@ -97,7 +97,7 @@ export const ResourceDetail = () => {
   const actionPanel = (
     <div className="space-y-6 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-800">
       <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-azure-50 text-azure-600 dark:bg-azure-900/20 dark:text-azure-400">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-azure-900 text-azure-400 dark:bg-azure-100/40 dark:text-azure-700">
           <Icon className="h-6 w-6" aria-hidden />
         </div>
         <div>
@@ -120,7 +120,7 @@ export const ResourceDetail = () => {
               type="button"
               onClick={() => open(resource, navigate)}
               disabled={isAccessing}
-              className="w-full rounded-xl bg-azure-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-azure-600 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl bg-azure-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-azure-400 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isAccessing ? "Opening…" : "Open link"}
             </button>
@@ -130,7 +130,7 @@ export const ResourceDetail = () => {
                 type="button"
                 onClick={() => open(resource, navigate, "inline")}
                 disabled={isAccessing}
-                className="w-full rounded-xl bg-azure-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-azure-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-xl bg-azure-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-azure-400 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isAccessing ? "Opening…" : "Open PDF"}
               </button>
@@ -148,7 +148,7 @@ export const ResourceDetail = () => {
               type="button"
               onClick={() => open(resource, navigate, "attachment")}
               disabled={isAccessing}
-              className="w-full rounded-xl bg-azure-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-azure-600 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl bg-azure-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-azure-400 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isAccessing ? "Preparing download…" : "Download"}
             </button>
@@ -161,7 +161,7 @@ export const ResourceDetail = () => {
           </p>
           <Link
             to="/auth/signup"
-            className="block w-full rounded-xl bg-azure-500 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-azure-600"
+            className="block w-full rounded-xl bg-azure-500 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-azure-400"
           >
             Sign Up
           </Link>

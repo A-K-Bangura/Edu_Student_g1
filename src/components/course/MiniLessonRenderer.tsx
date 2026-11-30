@@ -174,7 +174,7 @@ const TextBlock = ({
     },
     important: {
       rule: "border-rose-400 dark:border-rose-500",
-      label: "text-rose-700 dark:text-rose-300",
+      label: "text-rose-400 dark:text-rose-700",
       tint: "bg-rose-50/60 dark:bg-rose-900/10",
     },
   };
@@ -247,7 +247,7 @@ const LinkBlock = ({
           href={content}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 font-semibold text-azure-500 hover:text-azure-600 break-all dark:text-azure-700 dark:hover:text-azure-800"
+          className="inline-flex items-center gap-2 font-semibold text-azure-500 hover:text-azure-400 break-all dark:text-azure-700 dark:hover:text-azure-800"
         >
           <ExternalLink className="h-4 w-4 shrink-0" aria-hidden />
           {label || content}
@@ -306,7 +306,7 @@ const PromptBlock = ({ content }: { content: string }): ReactElement => {
         <button
           type="button"
           onClick={() => void handleCopy()}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-azure-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-azure-600"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-azure-500 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-azure-400"
         >
           {copied ? (
             <Check className="h-3.5 w-3.5" aria-hidden />
@@ -348,7 +348,7 @@ const ImageBlock = ({
             type="button"
             onClick={() => onPreview(block.media_url as string)}
             aria-label="View larger"
-            className="inline-flex items-center gap-2 text-sm text-azure-500 hover:text-azure-600"
+            className="inline-flex items-center gap-2 text-sm text-azure-500 hover:text-azure-400 dark:hover:text-azure-600"
           >
             <ExternalLink className="w-4 h-4" />
           </button>
@@ -356,7 +356,7 @@ const ImageBlock = ({
             href={block.media_url}
             download
             aria-label="Download image"
-            className="inline-flex items-center gap-2 text-sm text-azure-500 hover:text-azure-600"
+            className="inline-flex items-center gap-2 text-sm text-azure-500 hover:text-azure-400 dark:hover:text-azure-600"
           >
             <Download className="w-4 h-4" />
           </a>
@@ -461,7 +461,7 @@ const DocumentBlock = ({ block }: { block: MiniLessonBlock }): ReactElement => (
         <a
           href={block.media_url}
           download
-          className="inline-flex items-center gap-2 text-sm text-azure-500 hover:text-azure-600"
+          className="inline-flex items-center gap-2 text-sm text-azure-500 hover:text-azure-400 dark:hover:text-azure-600"
         >
           <Download className="w-4 h-4" /> Download
         </a>
@@ -571,7 +571,7 @@ const AudioBlock = ({ block }: { block: MiniLessonBlock }): ReactElement => {
             type="button"
             onClick={() => void handlePlay()}
             disabled={status === "loading"}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-azure-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-azure-600 disabled:opacity-60"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-azure-500 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-azure-400 disabled:opacity-60"
           >
             <Play className="h-4 w-4" aria-hidden />
             {status === "loading" ? "Loading…" : "Play"}
@@ -580,7 +580,7 @@ const AudioBlock = ({ block }: { block: MiniLessonBlock }): ReactElement => {
       </div>
 
       {status === "error" && errorMessage && (
-        <p className="mt-3 text-sm text-rose-600 dark:text-rose-400">
+        <p className="mt-3 text-sm text-rose-400 dark:text-rose-700">
           {errorMessage}
         </p>
       )}

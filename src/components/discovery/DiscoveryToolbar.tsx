@@ -71,7 +71,7 @@ export const DiscoveryToolbar = ({
         </div>
         <button
           type="submit"
-          className="hidden shrink-0 rounded-xl bg-azure-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-azure-600 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-azure-500 md:inline-flex"
+          className="hidden shrink-0 rounded-xl bg-azure-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-azure-400 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-azure-500 md:inline-flex"
         >
           Search
         </button>
@@ -102,7 +102,7 @@ export const DiscoveryToolbar = ({
                 type="button"
                 onClick={() => setMoreOpen((open) => !open)}
                 aria-expanded={moreOpen}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-transparent px-1 py-1 text-sm font-semibold text-azure-500 transition-colors hover:text-azure-600 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-azure-500"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-transparent px-1 py-1 text-sm font-semibold text-azure-500 transition-colors hover:text-azure-400 dark:hover:text-azure-600 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-azure-500"
               >
                 {moreOpen ? "Fewer filters" : "More filters"}
                 <ChevronDown
@@ -156,7 +156,7 @@ export const DiscoveryToolbar = ({
             <button
               type="button"
               onClick={() => setSheetOpen(false)}
-              className="flex-[2] rounded-xl bg-azure-500 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-azure-600"
+              className="flex-[2] rounded-xl bg-azure-500 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-azure-400"
             >
               Show results
             </button>

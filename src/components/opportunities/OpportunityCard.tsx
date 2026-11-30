@@ -48,7 +48,7 @@ export const OpportunityCard = ({ opportunity }: OpportunityCardProps) => {
 
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex items-center gap-2">
-            <span className="rounded-full bg-blue-violet-900 px-2.5 py-0.5 text-xs font-semibold text-blue-violet-500 dark:bg-blue-violet-100 dark:text-blue-violet-700">
+            <span className="rounded-full bg-blue-violet-900 px-2.5 py-0.5 text-xs font-semibold text-blue-violet-400 dark:bg-blue-violet-100 dark:text-blue-violet-700">
               {opportunity.opportunity_type_label}
             </span>
             {!opportunity.is_open && (

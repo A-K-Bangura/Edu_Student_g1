@@ -76,14 +76,14 @@ export const TagListInput = ({
           {values.map((value) => (
             <span
               key={value}
-              className="inline-flex items-center gap-1 rounded-full bg-azure-50 px-2.5 py-1 text-xs font-medium text-azure-700 dark:bg-azure-900/20 dark:text-azure-300"
+              className="inline-flex items-center gap-1 rounded-full bg-azure-900 px-2.5 py-1 text-xs font-medium text-azure-200 dark:bg-azure-100/30 dark:text-azure-800"
             >
               {value}
               <button
                 type="button"
                 onClick={() => removeValue(value)}
                 aria-label={`Remove ${value}`}
-                className="hover:text-azure-900 dark:hover:text-azure-100"
+                className="hover:text-azure-100 dark:hover:text-azure-900"
               >
                 <X className="h-3 w-3" />
               </button>

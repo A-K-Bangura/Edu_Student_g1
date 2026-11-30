@@ -338,7 +338,7 @@ export const Gigs = () => {
               key={chip.key}
               type="button"
               onClick={chip.onRemove}
-              className="inline-flex items-center gap-1.5 rounded-full bg-aquamarine-900 px-3 py-1.5 text-sm font-medium text-aquamarine-200 transition-colors hover:bg-aquamarine-800 dark:bg-aquamarine-100 dark:text-aquamarine-300"
+              className="inline-flex items-center gap-1.5 rounded-full bg-aquamarine-900 px-3 py-1.5 text-sm font-medium text-aquamarine-200 transition-colors hover:bg-aquamarine-800 dark:bg-aquamarine-100 dark:text-aquamarine-700 dark:hover:bg-aquamarine-200"
             >
               {chip.label}
               <X className="h-3.5 w-3.5" aria-hidden />
