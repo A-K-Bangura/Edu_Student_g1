@@ -384,3 +384,104 @@ describe("MiniLessonRenderer — audio blocks", () => {
     expect(screen.getByRole("button", { name: /play/i })).toBeInTheDocument();
   });
 });
+
+describe("MiniLessonRenderer — button blocks (Round 18)", () => {
+  it("renders a button in its authored place among regular blocks, and only shows its reveal inside the opened dialog", () => {
+    render(
+      <MiniLessonRenderer
+        miniLesson={miniLesson([
+          block({ id: 40, order_index: 0, content_type: "text", text_type: "plain", content: "Before the button." }),
+          block({
+            id: 41,
+            order_index: 1,
+            content_type: "button",
+            media_metadata: { label: "See the worked example", gesture: "tap" },
+            reveal_block: {
+              id: 42,
+              mini_lesson_id: 5,
+              content_type: "text",
+              text_type: "formula",
+              content: "V = IR",
+              order_index: 0,
+            },
+          }),
+          block({ id: 43, order_index: 2, content_type: "text", text_type: "plain", content: "After the button." }),
+        ])}
+      />
+    );
+
+    expect(screen.getByText("Before the button.")).toBeInTheDocument();
+    expect(screen.getByText("After the button.")).toBeInTheDocument();
+    const control = screen.getByRole("button", { name: "See the worked example" });
+
+    // The reveal never appears as a loose item before the student opens it.
+    expect(document.querySelectorAll('[role="math"]')).toHaveLength(0);
+
+    fireEvent.click(control);
+
+    const dialog = screen.getByRole("dialog", { name: "See the worked example" });
+    expect(dialog).toHaveTextContent("V=IR");
+
+    // Still exactly one copy — not flattened into the lesson as well.
+    expect(document.querySelectorAll('[role="math"]')).toHaveLength(1);
+  });
+
+  it("reveals an audio block using the real audio player, fetching with the reveal's own id only after the dialog opens", async () => {
+    vi.mocked(getAudioBlockPlaybackUrl).mockResolvedValue({
+      playback_url: "https://audio-bucket.example.com/signed?x=1",
+      expires_at: "2026-12-01T10:40:00+00:00",
+    });
+
+    render(
+      <MiniLessonRenderer
+        miniLesson={miniLesson([
+          block({
+            id: 50,
+            content_type: "button",
+            media_metadata: { label: "Hear the explanation", gesture: "tap" },
+            reveal_block: {
+              id: 902,
+              mini_lesson_id: 5,
+              content_type: "audio",
+              media_metadata: { title: "Explanation", duration_seconds: 12, format: "m4a" },
+              media_url: null,
+              order_index: 0,
+            },
+          }),
+        ])}
+      />
+    );
+
+    expect(getAudioBlockPlaybackUrl).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Hear the explanation" }));
+    expect(getAudioBlockPlaybackUrl).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: /play/i }));
+    await waitFor(() => expect(getAudioBlockPlaybackUrl).toHaveBeenCalledWith(902));
+
+    const audio = await screen.findByText("Your browser does not support the audio tag.");
+    expect(audio.closest("audio")).toHaveAttribute(
+      "src",
+      "https://audio-bucket.example.com/signed?x=1"
+    );
+  });
+
+  it("shows a local unavailable message for a button with no usable reveal, without breaking the rest of the lesson", () => {
+    render(
+      <MiniLessonRenderer
+        miniLesson={miniLesson([
+          block({ id: 60, content_type: "text", text_type: "plain", content: "Still readable." }),
+          block({
+            id: 61,
+            content_type: "button",
+            media_metadata: { label: "Broken reveal", gesture: "tap" },
+            reveal_block: null,
+          }),
+        ])}
+      />
+    );
+
+    expect(screen.getByText("Still readable.")).toBeInTheDocument();
+    expect(screen.getByText("This reveal is unavailable.")).toBeInTheDocument();
+  });
+});

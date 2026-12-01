@@ -11,6 +11,7 @@ import type { ApiResponse } from "../../types";
 import { getAudioBlockPlaybackUrl } from "../../services/lessons";
 import { ApiError } from "../../utils/apiError";
 import { getEmbedSource } from "../../utils/youtubeEmbed";
+import { ButtonBlock } from "./ButtonBlock";
 import {
   FileText,
   // Image as ImageIcon,
@@ -659,6 +660,8 @@ export const MiniLessonRenderer = ({ miniLesson }: MiniLessonRendererProps) => {
         return <DocumentBlock block={block} />;
       case "audio":
         return <AudioBlock block={block} />;
+      case "button":
+        return <ButtonBlock block={block} renderChild={renderBlock} />;
       default:
         return (
           <TextBlock

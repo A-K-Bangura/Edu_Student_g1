@@ -15,7 +15,14 @@ export type MiniLessonBlockContentType =
   | "document"
   /** Round 14: a voice-note recording. `media_url` is always null for it —
    * see docs/AUDIO_BLOCKS_API.md. Playback goes through a dedicated endpoint. */
-  | "audio";
+  | "audio"
+  /** Round 18: a gesture-gated reveal of exactly one other block (never
+   * another button). See docs/BUTTON_BLOCKS_API.md. */
+  | "button";
+
+/** Round 18: `media_metadata.gesture` on a `button` block; defaults to `tap`
+ * when missing or unrecognised (docs/BUTTON_BLOCKS_API.md). */
+export type ButtonGesture = "tap" | "hold" | "double_tap" | "slide";
 
 export type MiniLessonTextType =
   | "plain"
@@ -42,6 +49,10 @@ export interface MiniLessonBlock {
   created_at?: string;
   updated_at?: string;
   deleted_at?: string | null;
+  /** Round 18: present only on a `button` block — its one revealed block,
+   * nested (never a separate entry in `blocks[]`). `content_type` is never
+   * `"button"` here; nesting a button inside a button isn't valid. */
+  reveal_block?: MiniLessonBlock | null;
 }
 
 export interface MiniLesson {
