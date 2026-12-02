@@ -63,6 +63,7 @@ import {
   isValidInspirationType,
   type InspoType,
 } from "../constants/inspirationMessages";
+import { useVybeBreakPreferences } from "../features/vybe-breaks/hooks/useVybeBreakPreferences";
 
 export const Profile = () => {
   const navigate = useNavigate();
@@ -81,6 +82,8 @@ export const Profile = () => {
   });
   const { darkMode, toggleDarkMode, lowBandwidthMode, toggleLowBandwidthMode } =
     useUIStore();
+  const { enabled: vybeBreaksEnabled, setEnabled: setVybeBreaksEnabled } =
+    useVybeBreakPreferences();
 
   // Handle tab query parameter
   useEffect(() => {
@@ -1016,6 +1019,29 @@ export const Profile = () => {
                     <div
                       className={`absolute top-0.5 w-6 h-6 bg-white rounded-full transition-transform ${
                         lowBandwidthMode ? "translate-x-7" : "translate-x-0.5"
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div>
+                    <label className="font-semibold text-gray-900 dark:text-white">
+                      Vybe Breaks
+                    </label>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      Short, optional games between mini-lessons
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setVybeBreaksEnabled(!vybeBreaksEnabled)}
+                    aria-pressed={vybeBreaksEnabled}
+                    aria-label="Toggle Vybe Breaks"
+                    className="w-14 h-7 rounded-full transition-colors relative bg-gray-300 dark:bg-gray-600"
+                  >
+                    <div
+                      className={`absolute top-0.5 w-6 h-6 bg-white rounded-full transition-transform ${
+                        vybeBreaksEnabled ? "translate-x-7" : "translate-x-0.5"
                       }`}
                     />
                   </button>
