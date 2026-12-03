@@ -235,19 +235,30 @@ export const isValidInspirationType = (value: unknown): value is InspoType =>
 const pickRandomMessage = (messages: string[]): string =>
   messages[Math.floor(Math.random() * messages.length)] ?? messages[0];
 
-export const getRandomInspirationMessage = (
-  type: InspoType,
-  studentName?: string | null
-): string => {
+/**
+ * A random message of this type with its `{{student_name}}` placeholder still
+ * in it. Split from the name step so a screen can choose once and keep the
+ * message while the student's profile loads in underneath it.
+ */
+export const pickInspirationTemplate = (type: InspoType): string => {
   const safeType = isValidInspirationType(type)
     ? type
     : DEFAULT_INSPO_TYPE;
   const messages =
     INSPIRATION_MESSAGES[safeType] ||
     INSPIRATION_MESSAGES[DEFAULT_INSPO_TYPE];
-  const message = pickRandomMessage(messages);
-  return applyStudentName(message, studentName);
+  return pickRandomMessage(messages);
 };
+
+export const fillInspirationMessage = (
+  template: string,
+  studentName?: string | null
+): string => applyStudentName(template, studentName);
+
+export const getRandomInspirationMessage = (
+  type: InspoType,
+  studentName?: string | null
+): string => fillInspirationMessage(pickInspirationTemplate(type), studentName);
 
 export const getSampleInspirationMessage = (
   type: InspoType,

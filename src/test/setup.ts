@@ -31,6 +31,13 @@ if (typeof Element.prototype.scrollIntoView !== "function") {
   Element.prototype.scrollIntoView = () => {};
 }
 
+// jsdom doesn't implement media playback: play()/pause() only log "not
+// implemented" (and play() returns undefined, not a promise). Stub them so
+// components that start a <video> don't spam the test output; a test that cares
+// about autoplay being refused can override play() itself.
+window.HTMLMediaElement.prototype.play = () => Promise.resolve();
+window.HTMLMediaElement.prototype.pause = () => {};
+
 // jsdom has no PointerEvent. Swipe handling reads pointerId / pointerType /
 // isPrimary off it, so without this those are undefined on every test event.
 if (typeof window.PointerEvent !== "function") {
