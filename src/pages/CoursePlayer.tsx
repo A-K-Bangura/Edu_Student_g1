@@ -46,6 +46,10 @@ import {
 } from "../utils/courseProgress";
 import { QuizRenderer } from "../components/course/QuizRenderer";
 import type { QuizAttemptMeta } from "../components/course/QuizRenderer";
+import { VybeBreakScreen } from "../features/vybe-breaks/components/VybeBreakScreen";
+import { useVybeBreakPreferences } from "../features/vybe-breaks/hooks/useVybeBreakPreferences";
+import { useVybeBreakSession } from "../features/vybe-breaks/hooks/useVybeBreakSession";
+import type { GameOutcome } from "../features/vybe-breaks/types";
 import type { MiniLesson, LessonDetail } from "../types/lesson";
 import type { CourseProgress } from "../types/course";
 import type { Quiz, QuizSubmission, QuizResult } from "../types/quiz";
@@ -108,6 +112,10 @@ export const CoursePlayer = () => {
   } | null>(null);
   const [inspirationMessage, setInspirationMessage] = useState("");
   const contentScrollRef = useRef<HTMLDivElement>(null);
+  const [isVybeBreakOpen, setIsVybeBreakOpen] = useState(false);
+  const [pendingVybeBreakTarget, setPendingVybeBreakTarget] = useState<
+    number | null
+  >(null);
 
   const navigationState = useMemo(() => {
     return (
@@ -409,6 +417,18 @@ export const CoursePlayer = () => {
     };
   }, [lessonDetail]);
 
+  // Vybe Breaks (frontend-only interstitial; see
+  // docs/designs/UNIVYBE_VYBE_BREAKS_V1_FRONTEND_IMPLEMENTATION_GUIDE.md).
+  // `miniLessonCount` is the mini-lesson screens only — quizzes never count
+  // toward eligibility or placement.
+  const miniLessonCount = lessonContent?.mini_lessons?.length ?? 0;
+  const vybeBreakPrefs = useVybeBreakPreferences();
+  const vybeBreakSession = useVybeBreakSession({
+    lessonId: lessonContent?.id ?? null,
+    miniLessonCount,
+    enabled: vybeBreakPrefs.enabled,
+  });
+
   const lessonScreens = useMemo(() => {
     if (!lessonContent) {
       return [] as Array<
@@ -484,7 +504,7 @@ export const CoursePlayer = () => {
         from: currentScreenIndex,
         to: nextIndex,
       });
-      setCurrentScreenIndex(nextIndex);
+      advanceToScreen(nextIndex);
     },
     canGoTo: (nextIndex) => nextIndex < currentScreenIndex || !isQuizNextLocked,
     // The mobile outline drawer has no backdrop, so lesson content stays
@@ -593,6 +613,50 @@ export const CoursePlayer = () => {
     navigate(`/course/${courseId}/module/${moduleId}/lesson/${lessonId}`);
   };
 
+  // A Vybe Break only ever intercepts a forward transition that the existing
+  // navigation already permitted (both callers below only reach this once
+  // their own lock/eligibility checks have passed) — it never bypasses one.
+  // Moving to the destination screen happens exactly once: either right
+  // away, or after the break is skipped/completed.
+  const advanceToScreen = (nextIndex: number) => {
+    const isBreakTransition =
+      nextIndex > currentScreenIndex &&
+      vybeBreakSession.pendingBeforeScreenIndex === nextIndex;
+
+    if (isBreakTransition) {
+      vybeBreakSession.consume();
+      setPendingVybeBreakTarget(nextIndex);
+      setIsVybeBreakOpen(true);
+      debugLog("CoursePlayer", "Vybe Break shown", {
+        beforeScreenIndex: nextIndex,
+        gameId: vybeBreakSession.gameId,
+      });
+      return;
+    }
+
+    setCurrentScreenIndex(nextIndex);
+  };
+
+  const resolveVybeBreak = () => {
+    setIsVybeBreakOpen(false);
+    if (pendingVybeBreakTarget !== null) {
+      setCurrentScreenIndex(pendingVybeBreakTarget);
+      setPendingVybeBreakTarget(null);
+    }
+  };
+
+  const handleVybeBreakComplete = (outcome: GameOutcome) => {
+    if (vybeBreakSession.gameId) {
+      vybeBreakPrefs.recordGameResult(vybeBreakSession.gameId, outcome);
+    }
+    resolveVybeBreak();
+  };
+
+  const handleVybeBreakDisable = () => {
+    vybeBreakPrefs.setEnabled(false);
+    resolveVybeBreak();
+  };
+
   // Navigate previous/next mini-lesson
   const handlePrevMiniLesson = () => {
     if (!canGoPrev) {
@@ -626,15 +690,13 @@ export const CoursePlayer = () => {
       return;
     }
 
-    setCurrentScreenIndex((prev) => {
-      const next = prev + 1;
-      debugLog("CoursePlayer", "Screen changed", {
-        direction: "next",
-        from: prev,
-        to: next,
-      });
-      return next;
+    const next = currentScreenIndex + 1;
+    debugLog("CoursePlayer", "Screen changed", {
+      direction: "next",
+      from: currentScreenIndex,
+      to: next,
     });
+    advanceToScreen(next);
   };
 
   const handleQuizSubmit = async (
@@ -1300,6 +1362,8 @@ export const CoursePlayer = () => {
       setLessonCompletionError(null);
       setLessonCompletion(null);
       setShowCompletionModal(false);
+      setIsVybeBreakOpen(false);
+      setPendingVybeBreakTarget(null);
     }
   }, [lessonContent?.id]);
 
@@ -1685,6 +1749,16 @@ export const CoursePlayer = () => {
           </>
         )}
       </div>
+      {vybeBreakSession.gameId && (
+        <VybeBreakScreen
+          open={isVybeBreakOpen}
+          gameId={vybeBreakSession.gameId}
+          level={vybeBreakPrefs.games[vybeBreakSession.gameId].level}
+          onSkip={resolveVybeBreak}
+          onComplete={handleVybeBreakComplete}
+          onDisableBreaks={handleVybeBreakDisable}
+        />
+      )}
       {showCompletionModal && lessonCompletion && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
           {/* Confetti animation for course completion */}
