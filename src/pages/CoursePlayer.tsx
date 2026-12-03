@@ -6,9 +6,8 @@ import {
   useRef,
   type ReactNode,
 } from "react";
-import { Link, useParams, useNavigate, useLocation } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CertificateCelebrationAction } from "../components/certificates/CertificateCelebrationAction";
 import { CERTIFICATES_QUERY_KEY } from "../hooks/useCertificateCollection";
 import { PageShell } from "../components/layout/PageShell";
 import { OutlineSidebar } from "../components/course/OutlineSidebar";
@@ -25,8 +24,6 @@ import {
   XCircle,
   AlertCircle,
   WifiOff,
-  Coins,
-  Award,
 } from "lucide-react";
 import { getLessonDetail, SequentialAccessError } from "../services/lessons";
 import { AccessExpiredError } from "../utils/accessExpiredError";
@@ -46,25 +43,23 @@ import {
 } from "../utils/courseProgress";
 import { QuizRenderer } from "../components/course/QuizRenderer";
 import type { QuizAttemptMeta } from "../components/course/QuizRenderer";
+import {
+  LessonCompleteModal,
+  type LessonCompletionSummary,
+} from "../components/course/LessonCompleteModal";
 import { VybeBreakScreen } from "../features/vybe-breaks/components/VybeBreakScreen";
 import { useVybeBreakPreferences } from "../features/vybe-breaks/hooks/useVybeBreakPreferences";
 import { useVybeBreakSession } from "../features/vybe-breaks/hooks/useVybeBreakSession";
 import type { GameOutcome } from "../features/vybe-breaks/types";
 import type { MiniLesson, LessonDetail } from "../types/lesson";
-import type { CourseProgress } from "../types/course";
 import type { Quiz, QuizSubmission, QuizResult } from "../types/quiz";
 import type { UserProfile } from "../types/profile";
-import type { CoinsAwarded } from "../types/coins";
-import type { RoadmapCompletedEvent } from "../types/roadmap";
 import { invalidateRoadmapQueries } from "../utils/roadmapQueries";
 import {
   DEFAULT_INSPO_TYPE,
-  getRandomInspirationMessage,
   isValidInspirationType,
   type InspoType,
 } from "../constants/inspirationMessages";
-import confettiVideo from "../assets/animations/Confetti.webm";
-import successIcon from "../assets/animations/SuccessCheck.webm";
 
 export const CoursePlayer = () => {
   const { courseId, lessonId } = useParams<{
@@ -104,13 +99,8 @@ export const CoursePlayer = () => {
     string | null
   >(null);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
-  const [lessonCompletion, setLessonCompletion] = useState<{
-    progress: CourseProgress;
-    courseCompleted: boolean;
-    coinsAwarded?: CoinsAwarded;
-    roadmapsCompleted?: RoadmapCompletedEvent[];
-  } | null>(null);
-  const [inspirationMessage, setInspirationMessage] = useState("");
+  const [lessonCompletion, setLessonCompletion] =
+    useState<LessonCompletionSummary | null>(null);
   const contentScrollRef = useRef<HTMLDivElement>(null);
   const [isVybeBreakOpen, setIsVybeBreakOpen] = useState(false);
   const [pendingVybeBreakTarget, setPendingVybeBreakTarget] = useState<
@@ -227,15 +217,6 @@ export const CoursePlayer = () => {
       setAccessExpiredMessage(null);
     }
   }, [lessonError]);
-
-  useEffect(() => {
-    if (showCompletionModal && lessonCompletion) {
-      const message = getRandomInspirationMessage(inspirationType, studentName);
-      setInspirationMessage(message);
-    } else if (!showCompletionModal) {
-      setInspirationMessage("");
-    }
-  }, [showCompletionModal, lessonCompletion, inspirationType, studentName]);
 
   const detailModules = courseDetail?.modules || [];
   const detailHasLessons = detailModules.some(
@@ -1760,141 +1741,14 @@ export const CoursePlayer = () => {
         />
       )}
       {showCompletionModal && lessonCompletion && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-          {/* Confetti animation for course completion */}
-          {(lessonCompletion?.courseCompleted || isLastLessonInCourse) && (
-            <video
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-            >
-              <source src={confettiVideo} type="video/webm" />
-            </video>
-          )}
-          <div className="absolute inset-0 pointer-events-none select-none">
-            <div className="absolute -top-10 left-1/4 w-24 h-24 bg-amber-400/40 rounded-full blur-3xl animate-pulse" />
-            <div className="absolute bottom-0 right-0 w-32 h-32 bg-azure-500/30 rounded-full blur-3xl animate-pulse" />
-            <div className="absolute top-1/3 right-1/4 w-20 h-20 bg-rose-500/30 rounded-full blur-3xl animate-pulse" />
-          </div>
-          <div className="relative z-10 w-[92%] md:max-w-xl mx-auto px-6 py-8 bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-white/40 dark:border-gray-700 max-h-[92dvh] overflow-y-auto">
-          <div className="flex justify-center mb-6"> <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-24 h-24 object-contain"
-            >
-              <source src={successIcon} type="video/webm" />
-            </video>
-          </div>
-            <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-white mb-3">
-              {lessonCompletion?.courseCompleted || isLastLessonInCourse
-                ? "Course Completed!"
-                : "Lesson Complete!"}
-            </h2>
-            {lessonCompletion?.courseCompleted || isLastLessonInCourse ? (
-              <p className="text-center text-gray-600 dark:text-gray-300 mb-6">
-                Outstanding work! You've completed every lesson in this course.
-              </p>
-            ) : null}
-            {lessonCompletion?.coinsAwarded && (
-              <div className="flex items-center justify-center gap-3 mb-6 py-4 px-4 rounded-xl bg-gradient-to-r from-amber-900 to-amber-50 dark:from-amber-100/50 dark:to-amber-100/20 border border-amber-700 dark:border-amber-400/40">
-                <Coins className="w-8 h-8 text-amber-500 flex-shrink-0" />
-                <p className="text-lg font-bold text-amber-200 dark:text-amber-800">
-                  +{lessonCompletion.coinsAwarded.amount} Vybe Coins earned!
-                </p>
-              </div>
-            )}
-            {/* Shown only when this very request finished a roadmap. */}
-            {lessonCompletion?.roadmapsCompleted?.map((roadmap) => (
-              <div
-                key={roadmap.id}
-                className="own-links mb-6 rounded-xl border border-blue-violet-600 bg-blue-violet-900 px-4 py-4 text-center dark:border-blue-violet-300 dark:bg-blue-violet-100"
-              >
-                <Award className="mx-auto mb-1 h-8 w-8 text-blue-violet-400 dark:text-blue-violet-700" />
-                <p className="text-lg font-bold text-blue-violet-200 dark:text-blue-violet-800">
-                  Roadmap complete!
-                </p>
-                <p className="mt-0.5 text-sm text-gray-700 dark:text-gray-300">
-                  You finished {roadmap.title} and earned the{" "}
-                  <strong>{roadmap.badge.name}</strong> badge.
-                </p>
-                <Link
-                  to={`/roadmaps/${roadmap.uuid}`}
-                  className="mt-2 inline-block text-sm font-semibold text-blue-violet-400 underline dark:text-blue-violet-700"
-                >
-                  View roadmap
-                </Link>
-              </div>
-            ))}
-            <div className="grid grid-cols-1 gap-2 mb-4">
-              <div className=" rounded-xl text-center">
-                <p className="text-[.75rem] uppercase ml-2 inline-block tracking-wide text-gray-500 dark:text-gray-400">
-                  XP Earned:
-                </p>
-                <p className="text-lg inline font-semibold text-amber-200 dark:text-amber-400">
-                  {lessonCompletion?.progress?.xp_earned ??
-                    lessonCompletion?.progress?.xp_awarded ??
-                    0}
-                </p>
-              </div>
-              <div className=" rounded-xl text-center">
-                <p className="text-xs uppercase inline-block tracking-wide text-gray-500 dark:text-gray-400">
-                  Course Progress:
-                </p>
-                <p className="text-lg inline font-semibold text-azure-400 dark:text-azure-700">
-                  {(() => {
-                    const raw =
-                      lessonCompletion?.progress?.progress_percentage ??
-                      lessonCompletion?.progress?.progress_percent ??
-                      0;
-                    const percent =
-                      typeof raw === "string"
-                        ? parseFloat(raw)
-                        : typeof raw === "number"
-                        ? raw
-                        : 0;
-                    return `${Math.round(percent)}%`;
-                  })()}
-                </p>
-              </div>
-              <div className=" rounded-xl text-center">
-                <p className="text-xs uppercase inline-block tracking-wide text-gray-500 dark:text-gray-400">
-                  Current Streak:
-                </p>
-                <p className="text-lg inline font-semibold text-rose-400 dark:text-rose-700">
-                  {lessonCompletion?.progress?.streak_count ?? 0}
-                </p>
-              </div>
-            </div>
-            {!(lessonCompletion?.courseCompleted || isLastLessonInCourse) && (
-              <blockquote className="text-center italic text-gray-700 dark:text-gray-300 mb-6">
-                {inspirationMessage || "Keep going—you've got this!"}
-              </blockquote>
-            )}
-            {courseId && (lessonCompletion?.courseCompleted || isLastLessonInCourse) && (
-              <div className="mb-3">
-                <CertificateCelebrationAction
-                  courseId={courseId}
-                  expectedComplete={!!lessonCompletion?.courseCompleted}
-                />
-              </div>
-            )}
-            <div className="flex flex-col sm:flex-row gap-3">
-              <button
-                type="button"
-                onClick={handleCompletionContinue}
-                className="flex-1 px-6 py-3 bg-linear-to-r from-azure-500 to-blue-violet-500 hover:from-azure-400 hover:to-blue-violet-400 text-white rounded-xl font-semibold shadow-lg transition-transform transform hover:-translate-y-0.5"
-              >
-                {lessonCompletion?.courseCompleted || isLastLessonInCourse
-                  ? "Finish"
-                  : "Continue Learning"}
-              </button>
-            </div>
-          </div>
-        </div>
+        <LessonCompleteModal
+          completion={lessonCompletion}
+          isLastLessonInCourse={isLastLessonInCourse}
+          courseId={courseId}
+          inspirationType={inspirationType}
+          studentName={studentName}
+          onContinue={handleCompletionContinue}
+        />
       )}
       {showCompletionModal && lessonCompletionStatus === "already_completed" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">

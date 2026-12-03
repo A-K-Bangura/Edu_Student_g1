@@ -675,3 +675,154 @@ describe("CoursePlayer — text block rendering", () => {
     expect(screen.getByText("Remember")).toBeInTheDocument();
   });
 });
+
+describe("CoursePlayer — lesson completion celebration", () => {
+  // The module has a second lesson, so finishing lesson 501 is an ordinary
+  // lesson (not the end of the course).
+  const twoLessonCourse: CourseDetail = {
+    ...courseDetail,
+    modules: [
+      {
+        id: 10,
+        title: "Module 1",
+        order_index: 1,
+        lessons: [
+          {
+            id: 501,
+            title: "Fractions Basics",
+            description: "",
+            order_index: 1,
+            quizzes: [{ id: 900, order_index: 0 }],
+          },
+          { id: 502, title: "Decimals", description: "", order_index: 2, quizzes: [] },
+        ],
+      },
+    ],
+  };
+
+  const respondToCompletion = (
+    onLesson: Partial<CourseProgress>,
+    extra: { course_completed?: boolean } = {}
+  ) =>
+    vi.mocked(updateCourseProgress).mockImplementation(async (_courseId, data) =>
+      data.lesson_id !== undefined
+        ? {
+            progress: { ...courseProgress, ...onLesson },
+            course_completed: extra.course_completed ?? false,
+          }
+        : { progress: courseProgress, course_completed: false }
+    );
+
+  const finishLesson = async () => {
+    renderPlayer();
+    await screen.findByRole("heading", { name: "Fractions Basics" });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Next screen" }));
+    await user.click(screen.getByRole("button", { name: "Next screen" }));
+    await screen.findByText("What is 1/2 + 1/2?");
+    await user.click(screen.getByRole("radio", { name: "1" }));
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+    const complete = await waitFor(() => {
+      const button = screen.getByRole("button", { name: "Complete Lesson" });
+      expect(button).not.toBeDisabled();
+      return button;
+    });
+    await user.click(complete);
+    return user;
+  };
+
+  it("shows Vybe's message, the live XP / progress / streak and a Continue button, then leaves on Continue", async () => {
+    vi.mocked(getCourseDetail).mockResolvedValue(twoLessonCourse);
+    respondToCompletion({ xp_earned: 75, progress_percentage: 74, streak_count: 3 });
+
+    const user = await finishLesson();
+
+    const dialog = await screen.findByRole("dialog", { name: "Lesson Complete!" });
+    expect(dialog).toHaveAccessibleDescription(/\S/);
+    expect(screen.getByText("XP earned").nextSibling).toHaveTextContent("+75");
+    expect(screen.getByText("Course progress").nextSibling).toHaveTextContent("74%");
+    expect(screen.getByText("Current streak").nextSibling).toHaveTextContent("3");
+    expect(screen.getByRole("button", { name: "Continue Learning" })).toBeEnabled();
+    expect(screen.queryByText("Course Completed!")).not.toBeInTheDocument();
+
+    // Continue works while the entrance is still going, and closes the modal.
+    expect(screen.getByTestId("vybe-reveal")).toHaveAttribute("data-state", "hidden");
+    await user.click(screen.getByRole("button", { name: "Continue Learning" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Lesson Complete!" })).not.toBeInTheDocument()
+    );
+    expect(document.body.style.overflow).not.toBe("hidden");
+  });
+
+  it("shows a zero streak as 0 (not blank) when the server has none", async () => {
+    vi.mocked(getCourseDetail).mockResolvedValue(twoLessonCourse);
+    respondToCompletion({ xp_earned: 10, progress_percentage: 50, streak_count: 0 });
+
+    await finishLesson();
+
+    await screen.findByRole("dialog", { name: "Lesson Complete!" });
+    expect(screen.getByText("Current streak").nextSibling).toHaveTextContent(/^0$/);
+  });
+
+  it("keeps the same pose and message while the profile and course progress refresh behind it", async () => {
+    vi.mocked(getCourseDetail).mockResolvedValue(twoLessonCourse);
+    respondToCompletion({ xp_earned: 20, progress_percentage: 40, streak_count: 1 });
+    // 6/15 → "Good job, {{student_name}}! You sabi book!" for the default style.
+    vi.spyOn(Math, "random").mockReturnValue(0.4);
+
+    // Every progress read after the page load (the quiz and lesson completions
+    // invalidate it) comes back different, so the player re-renders under the modal.
+    vi.mocked(getCourseProgress)
+      .mockResolvedValueOnce(courseProgress)
+      .mockResolvedValue({ ...courseProgress, xp_earned: 999, streak_count: 9 });
+
+    // The profile arrives only after the modal is already open.
+    let releaseProfile: (profile: UserProfile) => void = () => {};
+    vi.mocked(getUserProfile).mockReturnValue(
+      new Promise<UserProfile>((resolve) => {
+        releaseProfile = resolve;
+      })
+    );
+
+    await finishLesson();
+    const dialog = await screen.findByRole("dialog", { name: "Lesson Complete!" });
+    const img = dialog.querySelector("img");
+    const srcBefore = img?.getAttribute("src");
+    expect(srcBefore).toBeTruthy();
+    expect(screen.getByText("Good job, friend! You sabi book!")).toBeInTheDocument();
+
+    await act(async () => {
+      releaseProfile({ ...userProfile, full_name: "Aminata Kamara" });
+    });
+
+    // Same message, the name now filled in; same pose; modal still the same one.
+    expect(await screen.findByText("Good job, Aminata Kamara! You sabi book!")).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Lesson Complete!" })).toBe(dialog);
+    expect(dialog.querySelector("img")?.getAttribute("src")).toBe(srcBefore);
+
+    // Completing the lesson invalidated the progress query, so it refetched around the time the modal opened.
+    await waitFor(() => expect(vi.mocked(getCourseProgress).mock.calls.length).toBeGreaterThanOrEqual(2));
+    await act(async () => {});
+    expect(screen.getByRole("dialog", { name: "Lesson Complete!" })).toBe(dialog);
+    expect(dialog.querySelector("img")?.getAttribute("src")).toBe(srcBefore);
+    expect(screen.getByText("Good job, Aminata Kamara! You sabi book!")).toBeInTheDocument();
+    // The numbers are the lesson's own result, not whatever the refetch brought back.
+    expect(screen.getByText("XP earned").nextSibling).toHaveTextContent("+20");
+    expect(screen.getByText("Current streak").nextSibling).toHaveTextContent(/^1$/);
+  });
+
+  it("celebrates the end of the course with Course Completed!, Finish and the congratulation in the bubble", async () => {
+    // The default fixture is a one-lesson course, so this is its last lesson.
+    respondToCompletion({ xp_earned: 120, progress_percentage: 100, streak_count: 5 }, { course_completed: true });
+
+    await finishLesson();
+
+    const dialog = await screen.findByRole("dialog", { name: "Course Completed!" });
+    expect(dialog).toHaveAccessibleDescription(
+      "Outstanding work! You've completed every lesson in this course."
+    );
+    expect(screen.getByRole("button", { name: "Finish" })).toBeInTheDocument();
+    expect(screen.getByText("Course progress").nextSibling).toHaveTextContent("100%");
+    expect(screen.queryByRole("button", { name: "Continue Learning" })).not.toBeInTheDocument();
+  });
+});
