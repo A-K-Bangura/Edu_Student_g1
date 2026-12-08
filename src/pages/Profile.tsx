@@ -80,8 +80,14 @@ export const Profile = () => {
   }>({
     inspo_type: DEFAULT_INSPO_TYPE,
   });
-  const { darkMode, toggleDarkMode, lowBandwidthMode, toggleLowBandwidthMode } =
-    useUIStore();
+  const {
+    darkMode,
+    toggleDarkMode,
+    lowBandwidthMode,
+    toggleLowBandwidthMode,
+    effectsSoundEnabled,
+    toggleEffectsSound,
+  } = useUIStore();
   const { enabled: vybeBreaksEnabled, setEnabled: setVybeBreaksEnabled } =
     useVybeBreakPreferences();
 
@@ -1042,6 +1048,30 @@ export const Profile = () => {
                     <div
                       className={`absolute top-0.5 w-6 h-6 bg-white rounded-full transition-transform ${
                         vybeBreaksEnabled ? "translate-x-7" : "translate-x-0.5"
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div>
+                    <label className="font-semibold text-gray-900 dark:text-white">
+                      Effects Sound
+                    </label>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      A short fanfare when you get a quiz answer right. Lesson
+                      audio and video aren&apos;t affected.
+                    </p>
+                  </div>
+                  <button
+                    onClick={toggleEffectsSound}
+                    aria-pressed={effectsSoundEnabled}
+                    aria-label="Toggle effects sound"
+                    className="w-14 h-7 rounded-full transition-colors relative bg-gray-300 dark:bg-gray-600"
+                  >
+                    <div
+                      className={`absolute top-0.5 w-6 h-6 bg-white rounded-full transition-transform ${
+                        effectsSoundEnabled ? "translate-x-7" : "translate-x-0.5"
                       }`}
                     />
                   </button>

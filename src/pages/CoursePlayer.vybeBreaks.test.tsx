@@ -25,6 +25,7 @@ vi.mock("../services/lessons", async () => {
 vi.mock("../services/courses", () => ({
   getCourseDetail: vi.fn(),
   getCourseProgress: vi.fn(),
+  getCourseStudents: vi.fn(),
   updateCourseProgress: vi.fn(),
 }));
 vi.mock("../services/profile", () => ({
@@ -35,6 +36,7 @@ import { getLessonDetail } from "../services/lessons";
 import {
   getCourseDetail,
   getCourseProgress,
+  getCourseStudents,
   updateCourseProgress,
 } from "../services/courses";
 import { getUserProfile } from "../services/profile";
@@ -129,6 +131,10 @@ beforeEach(() => {
   vi.mocked(getLessonDetail).mockResolvedValue(lessonDetail);
   vi.mocked(getCourseDetail).mockResolvedValue(courseDetail);
   vi.mocked(getCourseProgress).mockResolvedValue(courseProgress);
+  vi.mocked(getCourseStudents).mockResolvedValue({
+    data: [],
+    meta: { current_page: 1, last_page: 1, per_page: 5, total: 0, from: null, to: null },
+  });
   vi.mocked(getUserProfile).mockResolvedValue(userProfile);
   vi.mocked(updateCourseProgress).mockResolvedValue({
     progress: courseProgress,

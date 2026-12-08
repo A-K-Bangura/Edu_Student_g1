@@ -44,6 +44,11 @@ const CourseDetailPage = lazy(() =>
 const CoursePlayer = lazy(() =>
   import("./pages/CoursePlayer").then((m) => ({ default: m.CoursePlayer }))
 );
+const CourseStudentsPage = lazy(() =>
+  import("./pages/CourseStudentsPage").then((m) => ({
+    default: m.CourseStudentsPage,
+  }))
+);
 const Feed = lazy(() =>
   import("./pages/Feed").then((m) => ({ default: m.Feed }))
 );
@@ -248,6 +253,14 @@ function App() {
                 element={
                   <ProtectedRoute requireOnboarding>
                     <CoursePlayer />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/course/:courseId/students"
+                element={
+                  <ProtectedRoute requireOnboarding>
+                    <CourseStudentsPage />
                   </ProtectedRoute>
                 }
               />

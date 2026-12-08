@@ -277,10 +277,109 @@ a:not(.landing-root a):not(.own-links a):hover {
   animation: expand-in 0.22s ease-out;
 }
 
+/* Correct-answer celebration (CorrectAnswerCelebration.tsx). The whole run is
+   1.2 s (CORRECT_ANSWER_CELEBRATION_MS, which the component also sets as the
+   overlay's animation-duration): the overlay fades in over ~0.1 s, the phrase
+   makes its entrance by ~0.45 s, holds, and the overlay fades out over the
+   last ~0.16 s. Every element's resting state is fully visible, so with
+   reduced motion (below) the phrase simply appears whole. */
+@keyframes cheer-overlay {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  87% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.animate-cheer-overlay {
+  animation: cheer-overlay 1.2s linear both;
+}
+
+/* Quick pop past full size, then a soft settle. */
+@keyframes cheer-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  70% {
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.animate-cheer-pop {
+  animation: cheer-pop 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Drops in from above and lands with a little bounce. */
+@keyframes cheer-land {
+  0% {
+    opacity: 0;
+    transform: translateY(-55%) scale(1.12);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(5%) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-cheer-land {
+  animation: cheer-land 0.3s cubic-bezier(0.3, 0.9, 0.3, 1) both;
+}
+
+/* Slides up into place; delayed so it follows the line above it. */
+@keyframes cheer-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(65%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-cheer-slide-up {
+  animation: cheer-slide-up 0.26s cubic-bezier(0.2, 0.9, 0.3, 1) 0.17s both;
+}
+
+/* Underline drawn left to right under the phrase. */
+@keyframes cheer-sweep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.animate-cheer-sweep {
+  transform-origin: left center;
+  animation: cheer-sweep 0.28s cubic-bezier(0.6, 0, 0.2, 1) 0.16s both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vybe-float,
   .animate-sheet-up,
-  .animate-expand {
+  .animate-expand,
+  .animate-cheer-overlay,
+  .animate-cheer-pop,
+  .animate-cheer-land,
+  .animate-cheer-slide-up,
+  .animate-cheer-sweep {
     animation: none;
   }
 }

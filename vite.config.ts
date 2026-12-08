@@ -43,13 +43,13 @@ export default defineConfig({
         ],
         runtimeCaching: [
           {
-            // Landing-page art (.webp) and brand fonts aren't in the precache
-            // list above, so first install stays small on slow connections.
-            // Cache them the first time they're viewed so the landing page
-            // still renders offline afterwards. Hashed filenames make
-            // CacheFirst safe.
+            // Landing-page art (.webp), brand fonts and the correct-answer
+            // fanfare (.mp3) aren't in the precache list above, so first
+            // install stays small on slow connections. Cache them the first
+            // time they're used so they still work offline afterwards.
+            // Hashed filenames make CacheFirst safe.
             urlPattern: ({ sameOrigin, url }) =>
-              sameOrigin && /\.(?:webp|ttf|woff2?)$/i.test(url.pathname),
+              sameOrigin && /\.(?:webp|ttf|woff2?|mp3)$/i.test(url.pathname),
             handler: "CacheFirst",
             options: {
               cacheName: "landing-assets",

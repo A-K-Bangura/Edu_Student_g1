@@ -30,9 +30,11 @@ import { AccessExpiredError } from "../utils/accessExpiredError";
 import {
   getCourseDetail,
   getCourseProgress,
+  getCourseStudents,
   updateCourseProgress,
 } from "../services/courses";
 import { getUserProfile } from "../services/profile";
+import { StudentAvatarStack } from "../components/course/StudentAvatarStack";
 import { useUIStore } from "../store/uiStore";
 import { useSwipeTabs } from "../hooks/useSwipeTabs";
 import { debugLog } from "../utils/debug";
@@ -47,6 +49,12 @@ import {
   LessonCompleteModal,
   type LessonCompletionSummary,
 } from "../components/course/LessonCompleteModal";
+import { CorrectAnswerCelebration } from "../components/course/CorrectAnswerCelebration";
+import {
+  nextCorrectAnswerPhrase,
+  type CorrectAnswerPhrase,
+} from "../constants/correctAnswerCelebrations";
+import { prepareCorrectAnswerSound } from "../utils/effectsSound";
 import { VybeBreakScreen } from "../features/vybe-breaks/components/VybeBreakScreen";
 import { useVybeBreakPreferences } from "../features/vybe-breaks/hooks/useVybeBreakPreferences";
 import { useVybeBreakSession } from "../features/vybe-breaks/hooks/useVybeBreakSession";
@@ -106,6 +114,20 @@ export const CoursePlayer = () => {
   const [pendingVybeBreakTarget, setPendingVybeBreakTarget] = useState<
     number | null
   >(null);
+  // The correct-answer celebration, tied to the lesson and screen it was
+  // earned on: leaving either (Next, Back, a swipe, another lesson) ends it,
+  // sound included — see `activeCelebration` below.
+  const [celebration, setCelebration] = useState<{
+    key: string;
+    lessonId: number | null;
+    screenIndex: number;
+    phrase: CorrectAnswerPhrase;
+  } | null>(null);
+  // Quizzes already celebrated on this visit to the lesson. Re-submitting a
+  // correct answer, or answering again after going back to the quiz, must
+  // not replay it.
+  const celebratedQuizIdsRef = useRef<Set<number>>(new Set());
+  const effectsSoundEnabled = useUIStore((state) => state.effectsSoundEnabled);
 
   const navigationState = useMemo(() => {
     return (
@@ -136,6 +158,18 @@ export const CoursePlayer = () => {
     queryFn: () => getCourseProgress(courseId!),
     enabled: !!courseId,
   });
+
+  // A small "who else is here" preview for the toolbar's avatar stack — purely
+  // decorative, so any failure (including a guest edge case) just leaves it
+  // empty instead of surfacing an error in the lesson UI.
+  const { data: classmatesPreview } = useQuery({
+    queryKey: ["course-students-preview", courseId],
+    queryFn: () => getCourseStudents(courseId!, { per_page: 5 }),
+    enabled: !!courseId,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+  const classmates = classmatesPreview?.data ?? [];
 
   // State for sequential access error
   const [sequentialAccessError, setSequentialAccessError] = useState<{
@@ -447,6 +481,12 @@ export const CoursePlayer = () => {
       (currentQuizState.progressStatus !== "success" &&
         currentQuizState.progressStatus !== "queued" &&
         currentQuizState.progressStatus !== "already_completed"));
+  const activeCelebration =
+    celebration &&
+    celebration.lessonId === activeLessonId &&
+    celebration.screenIndex === currentScreenIndex
+      ? celebration
+      : null;
   const canGoPrev = currentScreenIndex > 0;
   const canGoNext = currentScreenIndex < totalScreens - 1;
   // Server already has this lesson marked complete (derived from
@@ -680,6 +720,24 @@ export const CoursePlayer = () => {
     advanceToScreen(next);
   };
 
+  // Once per confirmed correct answer: an answer accepted without grading
+  // (no answer key) isn't confirmed correct, and a quiz already celebrated
+  // on this lesson visit doesn't celebrate again (duplicate taps, re-submits,
+  // going back to it). Only called for a passed result, so wrong answers,
+  // including a last out-of-attempts one, never celebrate.
+  const celebrateCorrectAnswer = (quizId: number, meta: QuizAttemptMeta) => {
+    if (!meta.wasGraded || celebratedQuizIdsRef.current.has(quizId)) {
+      return;
+    }
+    celebratedQuizIdsRef.current.add(quizId);
+    setCelebration({
+      key: `${quizId}:${meta.attemptsUsed}`,
+      lessonId: activeLessonId,
+      screenIndex: currentScreenIndex,
+      phrase: nextCorrectAnswerPhrase(),
+    });
+  };
+
   const handleQuizSubmit = async (
     quizId: number,
     submission: QuizSubmission,
@@ -721,6 +779,13 @@ export const CoursePlayer = () => {
         result,
         meta,
       });
+
+      // Both paths below record this result as a success, so a passed,
+      // actually-graded answer is confirmed correct here, whether or not
+      // the progress sync that follows works out.
+      if (result.passed) {
+        celebrateCorrectAnswer(quizId, meta);
+      }
 
       if (completedQuizIds.has(quizId)) {
         // Server already has this quiz marked complete — don't re-submit on
@@ -1092,6 +1157,11 @@ export const CoursePlayer = () => {
       return;
     }
 
+    // The celebration covers the screen, so Complete can't normally be
+    // reached while it's up. If it somehow is, end the celebration (and its
+    // sound) first, so it's never left playing behind the completion modal.
+    setCelebration(null);
+
     if (
       lessonCompletionStatus === "success" ||
       lessonCompletionStatus === "queued" ||
@@ -1345,8 +1415,23 @@ export const CoursePlayer = () => {
       setShowCompletionModal(false);
       setIsVybeBreakOpen(false);
       setPendingVybeBreakTarget(null);
+      setCelebration(null);
+      celebratedQuizIdsRef.current = new Set();
     }
   }, [lessonContent?.id]);
+
+  // Load the celebration's sound and display font while the student reads
+  // the question, so neither lags behind a 0.8 s celebration. The sound is
+  // only fetched when effects sound is on.
+  useEffect(() => {
+    if (!isQuizScreen) {
+      return;
+    }
+    if (effectsSoundEnabled) {
+      prepareCorrectAnswerSound();
+    }
+    document.fonts?.load('1em "Super Greatly"').catch(() => undefined);
+  }, [isQuizScreen, effectsSoundEnabled]);
 
   // Every screen renders into the same scroll container, so its offset would
   // otherwise carry over: leaving a long screen would open the next one
@@ -1531,7 +1616,7 @@ export const CoursePlayer = () => {
               />
             </button>
             <div className="min-w-0 flex-1">
-              <h1 className="text-lg font-semibold text-gray-900 dark:text-white break-words">
+              <h1 className="text-xl font-bold text-gray-900 dark:text-white break-words">
                 {lessonContent.title}
               </h1>
               {currentModule && (
@@ -1551,7 +1636,7 @@ export const CoursePlayer = () => {
               aria-valuemin={1}
               aria-valuemax={totalScreens}
               aria-valuenow={currentScreenIndex + 1}
-              className="h-1 w-full shrink-0 bg-gray-200 dark:bg-gray-700"
+              className="h-1.5 w-full shrink-0 bg-gray-200 dark:bg-gray-700"
             >
               <div
                 className="h-full bg-green-500 transition-[width] duration-300"
@@ -1627,7 +1712,7 @@ export const CoursePlayer = () => {
                   <ChevronLeft className="w-5 h-5" />
                 </button>
 
-                <div className="flex items-center gap-1">
+                <div className="flex flex-1 items-center justify-center gap-1">
                   <button
                     onClick={() => navigate(`/course/${courseId}`)}
                     aria-label="Course outline"
@@ -1649,6 +1734,24 @@ export const CoursePlayer = () => {
                   >
                     <FileText className="w-5 h-5" />
                   </button>
+                  {classmates.length > 0 && (
+                    <button
+                      onClick={() => navigate(`/course/${courseId}/students`)}
+                      aria-label="See who you're learning with"
+                      title="See who you're learning with"
+                      className="flex items-center justify-center rounded-full p-1 transition-colors hover:bg-gray-100 dark:hover:bg-gray-700"
+                    >
+                      <StudentAvatarStack
+                        students={classmates.map((student) => ({
+                          id: student.id,
+                          name: student.name,
+                          avatar_url: student.avatar_url,
+                        }))}
+                        max={3}
+                        avatarClassName="size-7 text-[10px]"
+                      />
+                    </button>
+                  )}
                 </div>
 
                 {isLastScreen ? (
@@ -1656,7 +1759,7 @@ export const CoursePlayer = () => {
                     onClick={handleCompleteLesson}
                     disabled={nextButtonDisabled}
                     aria-label={nextButtonLabel}
-                    className="shrink-0 flex items-center gap-2 px-4 h-11 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors text-sm font-medium"
+                    className="shrink-0 flex items-center gap-2 px-4 h-11 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-full shadow-md transition-colors text-sm font-medium"
                   >
                     <CheckCircle className="w-5 h-5 shrink-0" />
                     <span className="whitespace-nowrap">
@@ -1674,7 +1777,7 @@ export const CoursePlayer = () => {
                     onClick={handleNextMiniLesson}
                     disabled={nextButtonDisabled}
                     aria-label="Next screen"
-                    className="shrink-0 flex items-center justify-center w-11 h-11 bg-azure-500 hover:bg-azure-400 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+                    className="shrink-0 flex items-center justify-center w-11 h-11 bg-azure-500 hover:bg-azure-400 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-full shadow-md transition-colors"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -1730,6 +1833,14 @@ export const CoursePlayer = () => {
           </>
         )}
       </div>
+      {activeCelebration && (
+        <CorrectAnswerCelebration
+          key={activeCelebration.key}
+          phrase={activeCelebration.phrase}
+          playSound={effectsSoundEnabled}
+          onDone={() => setCelebration(null)}
+        />
+      )}
       {vybeBreakSession.gameId && (
         <VybeBreakScreen
           open={isVybeBreakOpen}

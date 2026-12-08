@@ -22,6 +22,12 @@ interface QuizRendererProps {
 export type QuizAttemptMeta = {
   questionId: number;
   isCorrect: boolean;
+  /**
+   * False when the answer couldn't be checked (no answer key, e.g. an open
+   * question) and was accepted as-is. It still passes, but nothing confirmed
+   * it correct, so it doesn't get the correct-answer celebration.
+   */
+  wasGraded: boolean;
   attemptsUsed: number;
   maxAttempts?: number;
   maxAttemptsReached: boolean;
@@ -200,6 +206,7 @@ export const QuizRenderer = ({
         {
           questionId: currentQuestion.id,
           isCorrect: true,
+          wasGraded: false,
           attemptsUsed: 1,
           maxAttempts: undefined,
           maxAttemptsReached: true,
@@ -269,6 +276,7 @@ export const QuizRenderer = ({
       {
         questionId: currentQuestion.id,
         isCorrect,
+        wasGraded: true,
         attemptsUsed,
         maxAttempts: maxAttempts === Infinity ? undefined : maxAttempts,
         maxAttemptsReached,
@@ -389,25 +397,30 @@ export const QuizRenderer = ({
           />
         )}
 
-        {questionFeedback && (
-          <div
-            className={`mt-6 rounded-lg p-4 text-sm ${
-              questionFeedback.status === "correct"
-                ? "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-300"
-                : questionFeedback.status === "incorrect"
-                ? "bg-amber-900 dark:bg-amber-100/30 border border-amber-700 dark:border-amber-400/40 text-amber-200 dark:text-amber-800"
-                : "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300"
-            }`}
-          >
-            <p>{questionFeedback.message}</p>
-            {questionFeedback.revealAnswer &&
-              (currentQuestion.explanation || quiz.explanation) && (
-                <p className="mt-3 text-sm text-gray-700 dark:text-gray-300">
-                  {currentQuestion.explanation || quiz.explanation}
-                </p>
-              )}
-          </div>
-        )}
+        {/* Always mounted so screen readers announce the result ("Great job!
+            That's correct.", "Not quite right…") when it appears, whether or
+            not the correct-answer celebration plays over it. */}
+        <div aria-live="polite" aria-atomic="true">
+          {questionFeedback && (
+            <div
+              className={`mt-6 rounded-lg p-4 text-sm ${
+                questionFeedback.status === "correct"
+                  ? "bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-300"
+                  : questionFeedback.status === "incorrect"
+                  ? "bg-amber-900 dark:bg-amber-100/30 border border-amber-700 dark:border-amber-400/40 text-amber-200 dark:text-amber-800"
+                  : "bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300"
+              }`}
+            >
+              <p>{questionFeedback.message}</p>
+              {questionFeedback.revealAnswer &&
+                (currentQuestion.explanation || quiz.explanation) && (
+                  <p className="mt-3 text-sm text-gray-700 dark:text-gray-300">
+                    {currentQuestion.explanation || quiz.explanation}
+                  </p>
+                )}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Navigation Buttons */}

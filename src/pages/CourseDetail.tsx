@@ -27,6 +27,7 @@ import { requireAuthOrRedirect } from "../utils/guestGuard";
 import { GuestBanner } from "../components/common/GuestBanner";
 import { CourseCover } from "../components/course/CourseCover";
 import { CourseRoadmapLinks } from "../components/roadmap/CourseRoadmapLinks";
+import { CourseStudentsSection } from "../components/course/CourseStudentsSection";
 import { CourseResourcesSection } from "../components/resources/CourseResourcesSection";
 import { UnlockChoiceModal } from "../components/coursePacks/UnlockChoiceModal";
 import { invalidateRoadmapQueries } from "../utils/roadmapQueries";
@@ -491,6 +492,11 @@ export const CourseDetailPage = () => {
 
         {/* Roadmaps this course is part of (informational: never gates the course) */}
         <CourseRoadmapLinks roadmaps={course.roadmaps} />
+
+        <CourseStudentsSection
+          courseId={courseId!}
+          isEnrolled={!!course.is_enrolled}
+        />
 
         {/* Course Structure */}
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-8 border border-gray-200 dark:border-gray-700 mb-8">

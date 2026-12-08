@@ -1,11 +1,12 @@
 import api from "./api";
 import { AxiosError } from "axios";
-import type { ApiResponse, PaginatedResponse } from "../types";
+import type { ApiResponse, PageMeta, PaginatedResponse } from "../types";
 import type { Course, Enrollment } from "../types/dashboard";
 import type {
   CourseDetail,
   CourseFilters,
   CourseProgress,
+  CourseStudent,
   EnrollmentStatus,
   PaymentInfo,
 } from "../types/course";
@@ -280,6 +281,33 @@ export const getCourseModules = async (
   }
 
   return response.data.data.modules;
+};
+
+type MetaEnvelope = { meta?: PageMeta };
+
+// Get the students currently taking a course (Round 19) — classmates for an
+// enrolled student, or who they'd study with otherwise. Signed-in students
+// only (a guest gets 401; gate the call on isAuthenticated()). Not a
+// leaderboard: no progress or ranking, ordered by name, no 50-row cap.
+export const getCourseStudents = async (
+  courseId: string | number,
+  { page = 1, per_page = 20 }: { page?: number; per_page?: number } = {}
+): Promise<{ data: CourseStudent[]; meta: PageMeta }> => {
+  const params = new URLSearchParams();
+  params.append("page", page.toString());
+  params.append("per_page", per_page.toString());
+
+  const response = await api.get<ApiResponse<CourseStudent[]> & MetaEnvelope>(
+    `/student/courses/${courseId}/students?${params.toString()}`
+  );
+
+  if (!response.data.success || !response.data.data || !response.data.meta) {
+    throw new Error(
+      response.data.message || "Failed to fetch course students"
+    );
+  }
+
+  return { data: response.data.data, meta: response.data.meta };
 };
 
 // Get recommended courses
