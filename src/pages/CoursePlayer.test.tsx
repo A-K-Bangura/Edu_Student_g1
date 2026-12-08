@@ -25,6 +25,12 @@ vi.mock("../services/courses", () => ({
 vi.mock("../services/profile", () => ({
   getUserProfile: vi.fn(),
 }));
+// jsdom has no Web Audio; spy on the cue instead (see effectsSound.test.ts).
+const stopCelebrationSound = vi.fn();
+vi.mock("../utils/effectsSound", () => ({
+  prepareCorrectAnswerSound: vi.fn(),
+  playCorrectAnswerSound: vi.fn(() => stopCelebrationSound),
+}));
 
 import { getLessonDetail } from "../services/lessons";
 import {
@@ -33,6 +39,11 @@ import {
   updateCourseProgress,
 } from "../services/courses";
 import { getUserProfile } from "../services/profile";
+import {
+  playCorrectAnswerSound,
+  prepareCorrectAnswerSound,
+} from "../utils/effectsSound";
+import { useUIStore } from "../store/uiStore";
 import { CoursePlayer } from "./CoursePlayer";
 
 const lessonDetail: LessonDetail = {
@@ -824,5 +835,227 @@ describe("CoursePlayer — lesson completion celebration", () => {
     expect(screen.getByRole("button", { name: "Finish" })).toBeInTheDocument();
     expect(screen.getByText("Course progress").nextSibling).toHaveTextContent("100%");
     expect(screen.queryByRole("button", { name: "Continue Learning" })).not.toBeInTheDocument();
+  });
+});
+
+describe("CoursePlayer — correct-answer celebration", () => {
+  const celebration = () => screen.queryByRole("dialog", { name: /^Correct!/ });
+
+  const goToQuiz = async () => {
+    renderPlayer();
+    await screen.findByRole("heading", { name: "Fractions Basics" });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Next screen" }));
+    await user.click(screen.getByRole("button", { name: "Next screen" }));
+    await screen.findByText("What is 1/2 + 1/2?");
+    return user;
+  };
+
+  const lessonCompletionCalls = () =>
+    vi
+      .mocked(updateCourseProgress)
+      .mock.calls.filter(([, data]) => data.lesson_id !== undefined);
+
+  beforeEach(() => {
+    useUIStore.setState({ effectsSoundEnabled: true });
+    vi.mocked(playCorrectAnswerSound).mockClear();
+    vi.mocked(prepareCorrectAnswerSound).mockClear();
+    stopCelebrationSound.mockClear();
+  });
+
+  it("celebrates a correct answer with the fanfare, then hands back to the written feedback and the existing Complete", async () => {
+    const user = await goToQuiz();
+    // Sound is loaded while the student reads the question.
+    expect(prepareCorrectAnswerSound).toHaveBeenCalled();
+
+    await user.click(screen.getByRole("radio", { name: "1" }));
+    const submit = screen.getByRole("button", { name: /submit quiz/i });
+    await user.click(submit);
+
+    expect(celebration()).toBeInTheDocument();
+    expect(playCorrectAnswerSound).toHaveBeenCalledTimes(1);
+    // The written result is on the page underneath, independent of the
+    // animation and the sound.
+    expect(screen.getByText("Great job! That's correct.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Skip" }));
+    expect(celebration()).not.toBeInTheDocument();
+    expect(stopCelebrationSound).toHaveBeenCalledTimes(1);
+    expect(submit).toHaveFocus();
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Complete Lesson" })).not.toBeDisabled()
+    );
+    // The progress refetch re-rendered the page; nothing replayed, and the
+    // lesson still only completes on the student's own tap.
+    expect(playCorrectAnswerSound).toHaveBeenCalledTimes(1);
+    expect(lessonCompletionCalls()).toHaveLength(0);
+  });
+
+  it("ends by itself after about 1.2 s and gives focus back", async () => {
+    const user = await goToQuiz();
+    await user.click(screen.getByRole("radio", { name: "1" }));
+    const submit = screen.getByRole("button", { name: /submit quiz/i });
+    await user.click(submit);
+    expect(celebration()).toBeInTheDocument();
+
+    await waitFor(() => expect(celebration()).not.toBeInTheDocument(), {
+      timeout: 3000,
+    });
+    expect(submit).toHaveFocus();
+  });
+
+  it("doesn't celebrate a wrong answer, but does when the student gets it right on a retry", async () => {
+    vi.mocked(getLessonDetail).mockResolvedValue({
+      ...lessonDetail,
+      quizzes: [{ ...lessonDetail.quizzes![0], attempts_allowed: 3 }],
+    });
+    const user = await goToQuiz();
+
+    await user.click(screen.getByRole("radio", { name: "2" }));
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+    expect(await screen.findByText(/not quite right/i)).toBeInTheDocument();
+    expect(celebration()).not.toBeInTheDocument();
+    expect(playCorrectAnswerSound).not.toHaveBeenCalled();
+    expect(updateCourseProgress).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("radio", { name: "1" }));
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+    expect(celebration()).toBeInTheDocument();
+    expect(playCorrectAnswerSound).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't celebrate the last out-of-attempts wrong answer", async () => {
+    vi.mocked(getLessonDetail).mockResolvedValue({
+      ...lessonDetail,
+      quizzes: [{ ...lessonDetail.quizzes![0], attempts_allowed: 1 }],
+    });
+    const user = await goToQuiz();
+
+    await user.click(screen.getByRole("radio", { name: "2" }));
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+    expect(
+      await screen.findByText(/maximum number of attempts/i)
+    ).toBeInTheDocument();
+    expect(celebration()).not.toBeInTheDocument();
+    expect(playCorrectAnswerSound).not.toHaveBeenCalled();
+  });
+
+  it("celebrates a double tap only once", async () => {
+    const user = await goToQuiz();
+    await user.click(screen.getByRole("radio", { name: "1" }));
+    await user.dblClick(screen.getByRole("button", { name: /submit quiz/i }));
+
+    expect(screen.getAllByRole("dialog", { name: /^Correct!/ })).toHaveLength(1);
+    expect(playCorrectAnswerSound).toHaveBeenCalledTimes(1);
+  });
+
+  it("never replays for the same quiz: not on re-submitting, nor on answering again after going back to it", async () => {
+    const user = await goToQuiz();
+    await user.click(screen.getByRole("radio", { name: "1" }));
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+    await user.click(screen.getByRole("button", { name: "Skip" }));
+
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+    expect(celebration()).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Previous screen" }));
+    await screen.findByText("Fractions are just divided pieces.");
+    await user.click(screen.getByRole("button", { name: "Next screen" }));
+    await user.click(await screen.findByRole("radio", { name: "1" }));
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+    expect(celebration()).not.toBeInTheDocument();
+
+    expect(playCorrectAnswerSound).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't celebrate an answer accepted without being checked (no answer key)", async () => {
+    vi.mocked(getLessonDetail).mockResolvedValue({
+      ...lessonDetail,
+      quizzes: [
+        {
+          id: 900,
+          quiz_type: "short_answer",
+          question: "What is 1/2 + 1/2?",
+          order_index: 0,
+        },
+      ],
+    });
+    const user = await goToQuiz();
+    await user.type(screen.getByRole("textbox"), "One whole");
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+
+    expect(await screen.findByText("Quiz Passed")).toBeInTheDocument();
+    expect(celebration()).not.toBeInTheDocument();
+    expect(playCorrectAnswerSound).not.toHaveBeenCalled();
+  });
+
+  it("with effects sound off, still celebrates, silently, and never loads the sound", async () => {
+    useUIStore.setState({ effectsSoundEnabled: false });
+    const user = await goToQuiz();
+    expect(prepareCorrectAnswerSound).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("radio", { name: "1" }));
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+    expect(celebration()).toBeInTheDocument();
+    expect(playCorrectAnswerSound).not.toHaveBeenCalled();
+  });
+
+  it("on the final question, Complete ends the celebration before the Lesson Complete modal opens", async () => {
+    const user = await goToQuiz();
+    await user.click(screen.getByRole("radio", { name: "1" }));
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+    expect(celebration()).toBeInTheDocument();
+
+    const complete = await waitFor(() => {
+      const button = screen.getByRole("button", { name: "Complete Lesson" });
+      expect(button).not.toBeDisabled();
+      return button;
+    });
+    fireEvent.click(complete);
+
+    expect(celebration()).not.toBeInTheDocument();
+    expect(stopCelebrationSound).toHaveBeenCalledTimes(1);
+    // This fixture's only lesson is the course's last, hence "Course Completed!".
+    expect(
+      await screen.findByRole("dialog", { name: "Course Completed!" })
+    ).toBeInTheDocument();
+    expect(lessonCompletionCalls()).toHaveLength(1);
+  });
+
+  it("leaving the quiz screen mid-celebration ends it and stops the sound, and the next quiz celebrates on its own", async () => {
+    vi.mocked(getLessonDetail).mockResolvedValue({
+      ...lessonDetail,
+      quizzes: [
+        ...(lessonDetail.quizzes ?? []),
+        {
+          id: 901,
+          quiz_type: "multiple_choice",
+          question: "What is 1/4 + 1/4?",
+          order_index: 1,
+          options: ["1/2", "1", "2"],
+          correct_answer: ["1/2"],
+        },
+      ],
+    });
+    const user = await goToQuiz();
+    await user.click(screen.getByRole("radio", { name: "1" }));
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+    expect(celebration()).toBeInTheDocument();
+
+    const next = await waitFor(() => {
+      const button = screen.getByRole("button", { name: "Next screen" });
+      expect(button).not.toBeDisabled();
+      return button;
+    });
+    fireEvent.click(next);
+    await screen.findByText("What is 1/4 + 1/4?");
+    expect(celebration()).not.toBeInTheDocument();
+    expect(stopCelebrationSound).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole("radio", { name: "1/2" }));
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+    expect(celebration()).toBeInTheDocument();
+    expect(playCorrectAnswerSound).toHaveBeenCalledTimes(2);
   });
 });

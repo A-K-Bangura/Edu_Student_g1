@@ -86,3 +86,65 @@ describe("QuizRenderer — MCQ grading against the real API contract", () => {
     expect(meta.isCorrect).toBe(true);
   });
 });
+
+describe("QuizRenderer — what CoursePlayer needs for the correct-answer celebration", () => {
+  it("flags a checked answer as graded, on a first try and on a correct retry", async () => {
+    const onSubmit = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <QuizRenderer quiz={{ ...mcqQuiz, attempts_allowed: 3 }} onSubmit={onSubmit} />
+    );
+
+    await user.click(screen.getByRole("radio", { name: "A loop" }));
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await user.click(
+      screen.getByRole("radio", { name: "A container for storing data values" })
+    );
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0][1]).toMatchObject({
+      isCorrect: true,
+      wasGraded: true,
+      attemptsUsed: 2,
+    });
+  });
+
+  it("flags an answer with no answer key as accepted but not graded", async () => {
+    const openQuiz: Quiz = {
+      id: 6,
+      quiz_type: "short_answer",
+      question: "In your own words, what is a fraction?",
+      order_index: 0,
+    };
+    const onSubmit = vi.fn();
+    const user = userEvent.setup();
+    render(<QuizRenderer quiz={openQuiz} onSubmit={onSubmit} />);
+
+    await user.type(screen.getByRole("textbox"), "Part of a whole");
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0][1]).toMatchObject({
+      isCorrect: true,
+      wasGraded: false,
+    });
+  });
+
+  it("announces the written result through a polite live region that is there before the result is", async () => {
+    const user = userEvent.setup();
+    render(<QuizRenderer quiz={mcqQuiz} onSubmit={vi.fn()} />);
+
+    const region = document.querySelector('[aria-live="polite"]');
+    expect(region).toBeInTheDocument();
+    expect(region).toBeEmptyDOMElement();
+
+    await user.click(
+      screen.getByRole("radio", { name: "A container for storing data values" })
+    );
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+    expect(region).toHaveTextContent("Great job! That's correct.");
+  });
+});
