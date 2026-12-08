@@ -72,6 +72,20 @@ export interface Instructor {
   avatar_url?: string;
 }
 
+/** Round 19: one row of `GET /student/courses/{course}/students` — a classmate
+ * (enrolled student) or, for a student who isn't enrolled, who they'd study
+ * with. Only public fields — never email, phone or progress. */
+export interface CourseStudent {
+  id: string;
+  name: string;
+  firstname: string;
+  lastname: string;
+  avatar_url: string | null;
+  university: { id: number; name: string; code?: string } | null;
+  enrolled_at: string;
+  is_me: boolean;
+}
+
 /** Paid-courses (Round 4): a Monime one-time payment record. */
 export interface PaymentInfo {
   uuid: string;

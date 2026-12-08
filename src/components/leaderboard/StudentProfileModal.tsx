@@ -35,20 +35,34 @@ import {
   getInstitutionName,
 } from "../../utils/profileDisplay";
 import { getSafeExternalUrl } from "../../utils/safeUrl";
-import type { LeaderboardEntry } from "../../types/leaderboard";
 
 const BADGES_SHOWN_AT_FIRST = 6;
 
+/**
+ * The minimum a tapped row needs to open this sheet. A leaderboard row
+ * (`LeaderboardEntry`) has all of these plus `xp_total`/`badges_count`/etc.,
+ * which are simply unused here; a course roster row (Round 19, no ranking)
+ * has none of those, so `rank` is optional and the chip is left out when
+ * it's absent.
+ */
+export interface StudentProfileRow {
+  student_id: string | number;
+  student_name: string;
+  student_avatar?: string | null;
+  rank?: number;
+}
+
 interface StudentProfileModalProps {
-  /** The leaderboard row that was tapped. `null` keeps the modal closed. */
-  entry: LeaderboardEntry | null;
+  /** The row that was tapped — a leaderboard entry or a course roster row. `null` keeps the modal closed. */
+  entry: StudentProfileRow | null;
   onClose: () => void;
 }
 
 /**
- * Another student's public profile, opened from a leaderboard row. The row
- * already carries their name, photo and rank, so the top of the sheet appears
- * at once and only the details wait for the request.
+ * Another student's public profile, opened from a leaderboard row or a
+ * course's student roster. The row already carries their name and photo (and
+ * rank, when it has one), so the top of the sheet appears at once and only
+ * the details wait for the request.
  */
 export const StudentProfileModal = ({ entry, onClose }: StudentProfileModalProps) =>
   entry ? <StudentProfileSheet entry={entry} onClose={onClose} /> : null;
@@ -109,7 +123,7 @@ const StudentProfileSheet = ({
   entry,
   onClose,
 }: {
-  entry: LeaderboardEntry;
+  entry: StudentProfileRow;
   onClose: () => void;
 }) => {
   const {
@@ -229,10 +243,12 @@ const StudentProfileSheet = ({
             </h3>
 
             <div className="mt-3 flex flex-wrap justify-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-semibold text-azure-300">
-                <Trophy className="size-4" aria-hidden />
-                Rank #{entry.rank}
-              </span>
+              {entry.rank != null && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-sm font-semibold text-azure-300">
+                  <Trophy className="size-4" aria-hidden />
+                  Rank #{entry.rank}
+                </span>
+              )}
               {academicLevel && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-3 py-1 text-sm font-semibold">
                   <GraduationCap className="size-4" aria-hidden />

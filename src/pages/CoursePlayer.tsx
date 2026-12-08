@@ -30,9 +30,11 @@ import { AccessExpiredError } from "../utils/accessExpiredError";
 import {
   getCourseDetail,
   getCourseProgress,
+  getCourseStudents,
   updateCourseProgress,
 } from "../services/courses";
 import { getUserProfile } from "../services/profile";
+import { StudentAvatarStack } from "../components/course/StudentAvatarStack";
 import { useUIStore } from "../store/uiStore";
 import { useSwipeTabs } from "../hooks/useSwipeTabs";
 import { debugLog } from "../utils/debug";
@@ -156,6 +158,18 @@ export const CoursePlayer = () => {
     queryFn: () => getCourseProgress(courseId!),
     enabled: !!courseId,
   });
+
+  // A small "who else is here" preview for the toolbar's avatar stack — purely
+  // decorative, so any failure (including a guest edge case) just leaves it
+  // empty instead of surfacing an error in the lesson UI.
+  const { data: classmatesPreview } = useQuery({
+    queryKey: ["course-students-preview", courseId],
+    queryFn: () => getCourseStudents(courseId!, { per_page: 5 }),
+    enabled: !!courseId,
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+  const classmates = classmatesPreview?.data ?? [];
 
   // State for sequential access error
   const [sequentialAccessError, setSequentialAccessError] = useState<{
@@ -1602,7 +1616,7 @@ export const CoursePlayer = () => {
               />
             </button>
             <div className="min-w-0 flex-1">
-              <h1 className="text-lg font-semibold text-gray-900 dark:text-white break-words">
+              <h1 className="text-xl font-bold text-gray-900 dark:text-white break-words">
                 {lessonContent.title}
               </h1>
               {currentModule && (
@@ -1622,7 +1636,7 @@ export const CoursePlayer = () => {
               aria-valuemin={1}
               aria-valuemax={totalScreens}
               aria-valuenow={currentScreenIndex + 1}
-              className="h-1 w-full shrink-0 bg-gray-200 dark:bg-gray-700"
+              className="h-1.5 w-full shrink-0 bg-gray-200 dark:bg-gray-700"
             >
               <div
                 className="h-full bg-green-500 transition-[width] duration-300"
@@ -1698,7 +1712,7 @@ export const CoursePlayer = () => {
                   <ChevronLeft className="w-5 h-5" />
                 </button>
 
-                <div className="flex items-center gap-1">
+                <div className="flex flex-1 items-center justify-center gap-1">
                   <button
                     onClick={() => navigate(`/course/${courseId}`)}
                     aria-label="Course outline"
@@ -1720,6 +1734,24 @@ export const CoursePlayer = () => {
                   >
                     <FileText className="w-5 h-5" />
                   </button>
+                  {classmates.length > 0 && (
+                    <button
+                      onClick={() => navigate(`/course/${courseId}/students`)}
+                      aria-label="See who you're learning with"
+                      title="See who you're learning with"
+                      className="flex items-center justify-center rounded-full p-1 transition-colors hover:bg-gray-100 dark:hover:bg-gray-700"
+                    >
+                      <StudentAvatarStack
+                        students={classmates.map((student) => ({
+                          id: student.id,
+                          name: student.name,
+                          avatar_url: student.avatar_url,
+                        }))}
+                        max={3}
+                        avatarClassName="size-7 text-[10px]"
+                      />
+                    </button>
+                  )}
                 </div>
 
                 {isLastScreen ? (
@@ -1727,7 +1759,7 @@ export const CoursePlayer = () => {
                     onClick={handleCompleteLesson}
                     disabled={nextButtonDisabled}
                     aria-label={nextButtonLabel}
-                    className="shrink-0 flex items-center gap-2 px-4 h-11 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors text-sm font-medium"
+                    className="shrink-0 flex items-center gap-2 px-4 h-11 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-full shadow-md transition-colors text-sm font-medium"
                   >
                     <CheckCircle className="w-5 h-5 shrink-0" />
                     <span className="whitespace-nowrap">
@@ -1745,7 +1777,7 @@ export const CoursePlayer = () => {
                     onClick={handleNextMiniLesson}
                     disabled={nextButtonDisabled}
                     aria-label="Next screen"
-                    className="shrink-0 flex items-center justify-center w-11 h-11 bg-azure-500 hover:bg-azure-400 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-lg transition-colors"
+                    className="shrink-0 flex items-center justify-center w-11 h-11 bg-azure-500 hover:bg-azure-400 disabled:bg-gray-400 disabled:cursor-not-allowed text-white rounded-full shadow-md transition-colors"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>

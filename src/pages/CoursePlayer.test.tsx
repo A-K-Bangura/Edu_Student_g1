@@ -20,6 +20,7 @@ vi.mock("../services/lessons", async () => {
 vi.mock("../services/courses", () => ({
   getCourseDetail: vi.fn(),
   getCourseProgress: vi.fn(),
+  getCourseStudents: vi.fn(),
   updateCourseProgress: vi.fn(),
 }));
 vi.mock("../services/profile", () => ({
@@ -36,6 +37,7 @@ import { getLessonDetail } from "../services/lessons";
 import {
   getCourseDetail,
   getCourseProgress,
+  getCourseStudents,
   updateCourseProgress,
 } from "../services/courses";
 import { getUserProfile } from "../services/profile";
@@ -174,6 +176,10 @@ beforeEach(() => {
   vi.mocked(getLessonDetail).mockResolvedValue(lessonDetail);
   vi.mocked(getCourseDetail).mockResolvedValue(courseDetail);
   vi.mocked(getCourseProgress).mockResolvedValue(courseProgress);
+  vi.mocked(getCourseStudents).mockResolvedValue({
+    data: [],
+    meta: { current_page: 1, last_page: 1, per_page: 5, total: 0, from: null, to: null },
+  });
   vi.mocked(getUserProfile).mockResolvedValue(userProfile);
   vi.mocked(updateCourseProgress).mockResolvedValue({
     progress: courseProgress,
@@ -1057,5 +1063,64 @@ describe("CoursePlayer — correct-answer celebration", () => {
     await user.click(screen.getByRole("button", { name: /submit quiz/i }));
     expect(celebration()).toBeInTheDocument();
     expect(playCorrectAnswerSound).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("CoursePlayer — classmates avatar stack in the toolbar", () => {
+  const renderPlayerWithStudentsRoute = () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={["/course/7/module/10/lesson/501"]}>
+          <Routes>
+            <Route
+              path="/course/:courseId/module/:moduleId/lesson/:lessonId"
+              element={<CoursePlayer />}
+            />
+            <Route
+              path="/course/:courseId/students"
+              element={<div>You are learning with page</div>}
+            />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+  };
+
+  it("doesn't show a stack when no classmates are returned", async () => {
+    renderPlayer();
+    await screen.findByRole("heading", { name: "Fractions Basics" });
+
+    expect(
+      screen.queryByRole("button", { name: "See who you're learning with" })
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows the stack and navigates to the roster page when tapped", async () => {
+    vi.mocked(getCourseStudents).mockResolvedValue({
+      data: [
+        {
+          id: "s-1",
+          name: "Fatmata Conteh",
+          firstname: "Fatmata",
+          lastname: "Conteh",
+          avatar_url: null,
+          university: null,
+          enrolled_at: "2026-12-01T10:15:00+00:00",
+          is_me: false,
+        },
+      ],
+      meta: { current_page: 1, last_page: 1, per_page: 5, total: 1, from: 1, to: 1 },
+    });
+    const user = userEvent.setup();
+    renderPlayerWithStudentsRoute();
+    await screen.findByRole("heading", { name: "Fractions Basics" });
+
+    const stackButton = await screen.findByRole("button", {
+      name: "See who you're learning with",
+    });
+    await user.click(stackButton);
+
+    expect(await screen.findByText("You are learning with page")).toBeInTheDocument();
   });
 });
