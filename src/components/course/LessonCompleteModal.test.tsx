@@ -1,12 +1,18 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import type { ComponentProps } from "react";
+import { StrictMode, type ComponentProps } from "react";
 import { LessonCompleteModal, type LessonCompletionSummary } from "./LessonCompleteModal";
 import { COURSE_COMPLETE_POSES, LESSON_COMPLETE_POSES } from "../../constants/celebrationPoses";
 import { INSPIRATION_MESSAGES } from "../../constants/inspirationMessages";
 import type { CourseProgress } from "../../types/course";
+
+const stopApplause = vi.fn();
+vi.mock("../../utils/effectsSound", () => ({
+  playEffectSound: vi.fn(() => stopApplause),
+}));
+import { playEffectSound } from "../../utils/effectsSound";
 
 vi.mock("../certificates/CertificateCelebrationAction", () => ({
   CertificateCelebrationAction: ({
@@ -49,6 +55,7 @@ const renderModal = (props: Partial<Props> = {}) => {
         isLastLessonInCourse={false}
         inspirationType="casual_friendly"
         studentName="Aminata"
+        playSound
         onContinue={onContinue}
         {...props}
         {...next}
@@ -528,5 +535,72 @@ describe("LessonCompleteModal — dialog behaviour", () => {
     // Natural browser order resumed; nothing yanked focus anywhere.
     expect(document.activeElement).not.toBe(document.querySelector('[role="dialog"]'));
     outside.remove();
+  });
+});
+
+describe("LessonCompleteModal — applause", () => {
+  beforeEach(() => {
+    vi.mocked(playEffectSound).mockClear();
+    stopApplause.mockClear();
+  });
+
+  it("plays the applause once as a lesson-complete modal opens", () => {
+    renderModal();
+    expect(playEffectSound).toHaveBeenCalledTimes(1);
+    expect(playEffectSound).toHaveBeenCalledWith("lesson-complete");
+    expect(stopApplause).not.toHaveBeenCalled();
+  });
+
+  it("plays the same applause when the whole course is completed", () => {
+    renderModal({ completion: completion({}, { courseCompleted: true }) });
+    expect(screen.getByRole("dialog", { name: "Course Completed!" })).toBeInTheDocument();
+    expect(playEffectSound).toHaveBeenCalledTimes(1);
+    expect(playEffectSound).toHaveBeenCalledWith("lesson-complete");
+  });
+
+  it("plays it for the course's final lesson even before the server says the course is done", () => {
+    renderModal({ isLastLessonInCourse: true });
+    expect(playEffectSound).toHaveBeenCalledWith("lesson-complete");
+  });
+
+  it("stops it when the modal closes (Continue)", async () => {
+    const { unmount } = renderModal();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Continue Learning" }));
+    unmount();
+    expect(stopApplause).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays silent when effects sound is off, and touches no audio at all", () => {
+    const { unmount } = renderModal({ playSound: false });
+    unmount();
+    expect(playEffectSound).not.toHaveBeenCalled();
+    expect(stopApplause).not.toHaveBeenCalled();
+  });
+
+  it("doesn't replay or restart on re-renders (new numbers, a new sound setting, a new Continue handler)", () => {
+    const { update } = renderModal();
+    update({ completion: completion({ xp_earned: 90, progress_percentage: 80 }) });
+    update({ playSound: false });
+    update({ onContinue: vi.fn() });
+    expect(playEffectSound).toHaveBeenCalledTimes(1);
+    expect(stopApplause).not.toHaveBeenCalled();
+  });
+
+  it("leaves one applause playing under StrictMode's double mount", () => {
+    render(
+      <StrictMode>
+        <MemoryRouter>
+          <LessonCompleteModal
+            completion={completion()}
+            isLastLessonInCourse={false}
+            inspirationType="casual_friendly"
+            playSound
+            onContinue={vi.fn()}
+          />
+        </MemoryRouter>
+      </StrictMode>
+    );
+    expect(playEffectSound).toHaveBeenCalledTimes(2);
+    expect(stopApplause).toHaveBeenCalledTimes(1);
   });
 });

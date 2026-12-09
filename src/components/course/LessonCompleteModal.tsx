@@ -10,6 +10,7 @@ import { Link } from "react-router-dom";
 import { Award, Coins } from "lucide-react";
 import { CertificateCelebrationAction } from "../certificates/CertificateCelebrationAction";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { playEffectSound } from "../../utils/effectsSound";
 import {
   COURSE_COMPLETE_POSES,
   LESSON_COMPLETE_POSES,
@@ -43,6 +44,11 @@ interface LessonCompleteModalProps {
   courseId?: string;
   inspirationType: InspoType;
   studentName?: string;
+  /**
+   * Whether to play the applause (the Effects Sound setting). Read once, when
+   * the modal opens.
+   */
+  playSound: boolean;
   onContinue: () => void;
 }
 
@@ -127,6 +133,7 @@ export const LessonCompleteModal = ({
   courseId,
   inspirationType,
   studentName,
+  playSound,
   onContinue,
 }: LessonCompleteModalProps) => {
   const titleId = useId();
@@ -147,6 +154,15 @@ export const LessonCompleteModal = ({
   useEffect(() => {
     if (pose) rememberCelebrationPose(pose.key);
   }, [pose]);
+
+  // Applause for finishing a lesson or a course (this one modal serves both):
+  // starts as the modal opens, stops when it closes. Fire-and-forget: if the
+  // browser blocks audio or the file didn't load, the modal is unchanged.
+  const [withSound] = useState(playSound);
+  useEffect(() => {
+    if (!withSound) return;
+    return playEffectSound("lesson-complete");
+  }, [withSound]);
 
   const [poseImageFailed, setPoseImageFailed] = useState(false);
   const [checkFailed, setCheckFailed] = useState(false);

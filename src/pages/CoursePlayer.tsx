@@ -54,7 +54,7 @@ import {
   nextCorrectAnswerPhrase,
   type CorrectAnswerPhrase,
 } from "../constants/correctAnswerCelebrations";
-import { prepareCorrectAnswerSound } from "../utils/effectsSound";
+import { prepareEffectSound } from "../utils/effectsSound";
 import { VybeBreakScreen } from "../features/vybe-breaks/components/VybeBreakScreen";
 import { useVybeBreakPreferences } from "../features/vybe-breaks/hooks/useVybeBreakPreferences";
 import { useVybeBreakSession } from "../features/vybe-breaks/hooks/useVybeBreakSession";
@@ -1420,15 +1420,26 @@ export const CoursePlayer = () => {
     }
   }, [lessonContent?.id]);
 
-  // Load the celebration's sound and display font while the student reads
-  // the question, so neither lags behind a 0.8 s celebration. The sound is
-  // only fetched when effects sound is on.
+  // Sounds are fetched ahead of time, and only when effects sound is on, so
+  // they're ready the moment they're wanted:
+  // - the completion applause, as soon as a lesson opens (it's wanted at the
+  //   end of every lesson, and the file is cached after the first download);
+  //   this also arms the browser's audio unlock on the student's first tap;
+  // - the correct-answer fanfare and its display font, while the student
+  //   reads a question, so neither lags behind a 1.2 s celebration.
+  const openLessonId = lessonContent?.id;
+  useEffect(() => {
+    if (openLessonId && effectsSoundEnabled) {
+      prepareEffectSound("lesson-complete");
+    }
+  }, [openLessonId, effectsSoundEnabled]);
+
   useEffect(() => {
     if (!isQuizScreen) {
       return;
     }
     if (effectsSoundEnabled) {
-      prepareCorrectAnswerSound();
+      prepareEffectSound("correct-answer");
     }
     document.fonts?.load('1em "Super Greatly"').catch(() => undefined);
   }, [isQuizScreen, effectsSoundEnabled]);
@@ -1858,6 +1869,7 @@ export const CoursePlayer = () => {
           courseId={courseId}
           inspirationType={inspirationType}
           studentName={studentName}
+          playSound={effectsSoundEnabled}
           onContinue={handleCompletionContinue}
         />
       )}

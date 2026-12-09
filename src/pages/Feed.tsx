@@ -81,6 +81,20 @@ const getDisplayName = (
   `${person?.firstname ?? ""} ${person?.lastname ?? ""}`.trim() ||
   fallback;
 
+/** A colored pill per post type, reusing the app's existing brand palette. */
+const POST_TYPE_STYLES: Record<PostType, string> = {
+  question:
+    "bg-azure-900 text-azure-200 dark:bg-azure-100/30 dark:text-azure-800",
+  announcement:
+    "bg-blue-violet-900 text-blue-violet-200 dark:bg-blue-violet-100/30 dark:text-blue-violet-800",
+  discussion:
+    "bg-aquamarine-900 text-aquamarine-200 dark:bg-aquamarine-100/30 dark:text-aquamarine-800",
+  tip: "bg-amber-900 text-amber-200 dark:bg-amber-100/30 dark:text-amber-800",
+  meme: "bg-rose-900 text-rose-200 dark:bg-rose-100/30 dark:text-rose-800",
+  resource:
+    "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300",
+};
+
 export const Feed = () => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -97,6 +111,7 @@ export const Feed = () => {
     {}
   );
   const [activeAuthor, setActiveAuthor] = useState<PostAuthor | null>(null);
+  const [viewImage, setViewImage] = useState<string | null>(null);
   const [showLockModal, setShowLockModal] = useState(false);
   const [feedLocked, setFeedLocked] = useState(false);
   const feedTimeIntervalRef = useRef<number | null>(null);
@@ -178,6 +193,16 @@ export const Feed = () => {
       }
     };
   }, [feedTime, refetchFeedTime]);
+
+  // Close the full-size image preview on Escape
+  useEffect(() => {
+    if (!viewImage) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setViewImage(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [viewImage]);
 
   // End feed session when leaving the Feed page
   useEffect(() => {
@@ -550,12 +575,14 @@ export const Feed = () => {
       <GuestBanner />
       {/* Remaining Time — the heading/subtitle above this is now owned by FeedShell */}
       {feedTime && !feedTime.unlimited && (
-        <div className="mb-8 text-right">
-          <div className="text-sm text-gray-600 dark:text-gray-400">
-            Remaining Time
-          </div>
-          <div className="text-lg font-semibold text-azure-500">
-            {formatRemainingTime(feedTime.seconds)}
+        <div className="mb-6 flex justify-end">
+          <div className="inline-flex items-center gap-2 rounded-full border border-azure-900 dark:border-azure-100/30 bg-azure-900/40 dark:bg-azure-100/10 px-4 py-2">
+            <span className="text-sm text-gray-600 dark:text-gray-400">
+              Remaining Time
+            </span>
+            <span className="text-sm font-bold text-azure-500">
+              {formatRemainingTime(feedTime.seconds)}
+            </span>
           </div>
         </div>
       )}
@@ -643,28 +670,34 @@ export const Feed = () => {
 
         {/* Posts */}
         {isLoadingFeed ? (
-          <div className="space-y-6">
+          <div className="space-y-5">
             {[...Array(5)].map((_, i) => (
               <div
                 key={i}
-                className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700 animate-pulse"
+                className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm overflow-hidden border border-gray-200 dark:border-gray-700 animate-pulse"
               >
-                <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-1/4 mb-3" />
-                <div className="h-32 bg-gray-200 dark:bg-gray-700 rounded" />
+                <div className="flex items-center gap-3 p-4 sm:p-6">
+                  <div className="w-11 h-11 rounded-full bg-gray-200 dark:bg-gray-700" />
+                  <div className="space-y-2">
+                    <div className="h-3.5 w-28 bg-gray-200 dark:bg-gray-700 rounded" />
+                    <div className="h-3 w-20 bg-gray-200 dark:bg-gray-700 rounded" />
+                  </div>
+                </div>
+                <div className="h-64 sm:h-80 bg-gray-200 dark:bg-gray-700" />
               </div>
             ))}
           </div>
         ) : posts.length > 0 ? (
-          <div className="space-y-6">
+          <div className="space-y-5">
             {posts.map((post) => (
-              <div
+              <article
                 key={post.id}
-                className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow"
+                className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm overflow-hidden border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200 p-4 sm:p-6"
               >
-                {/* Author */}
-                <div className="flex items-center gap-3 mb-4">
+                {/* Author — name and meta sit indented next to the avatar */}
+                <div className="flex items-start gap-2 mb-3">
                   <button
-                    className="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden flex items-center justify-center"
+                    className="w-11 h-11 shrink-0 hover:cursor-pointer bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden flex items-center justify-center ring-2 ring-gray-100 dark:ring-gray-700"
                     onClick={() => setActiveAuthor(post.author || null)}
                     title={getDisplayName(post.author, "Author")}
                   >
@@ -678,22 +711,28 @@ export const Feed = () => {
                       <User className="w-6 h-6 text-gray-500 rounded-full" />
                     )}
                   </button>
-                  <div>
-                    <button
+                  <div className="min-w-0 flex-col gap-0.5 ml-2">
+                    <div
                       onClick={() => setActiveAuthor(post.author || null)}
-                      className="font-semibold text-gray-900 dark:text-white hover:underline"
+                      className="font-semibold  text-gray-900 dark:text-white hover:text-gray-700"
                     >
                       {getDisplayName(post.author, "Unknown Author")}
-                    </button>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      {formatRelativeTime(new Date(post.created_at))} •{" "}
-                      {post.type}
-                    </p>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                      <span>{formatRelativeTime(new Date(post.created_at))}</span>
+                      <span
+                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold capitalize ${
+                          POST_TYPE_STYLES[post.type] ?? POST_TYPE_STYLES.resource
+                        }`}
+                      >
+                        {post.type}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                {/* Content */}
-                <div className="mb-4">
+                {/* Title and body use the full card width, flush with the avatar's left edge */}
+                <div className="mb-3">
                   {post.title && (
                     <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
                       {post.title}
@@ -704,66 +743,76 @@ export const Feed = () => {
                       HTML. Search results only carry `content_text`. */}
                   {post.content_html ? (
                     <div
-                      className="prose dark:prose-invert max-w-none"
+                      className="max-w-none leading-relaxed text-gray-700 dark:text-gray-300 [&_a]:text-azure-500 [&_a]:underline [&_p+p]:mt-2"
                       dangerouslySetInnerHTML={{ __html: post.content_html }}
                     />
                   ) : (
                     post.content_text && (
-                      <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
+                      <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">
                         {post.content_text}
                       </p>
                     )
                   )}
-                  {post.media_url && (
-                    <div className="mt-4">
+                </div>
+
+                {/* Media — bleeds edge-to-edge, breaking out of the card's own padding */}
+                {post.media_url && (
+                  <div className="-mx-4 sm:-mx-6 mb-3">
+                    <button
+                      type="button"
+                      onClick={() => setViewImage(post.media_url!)}
+                      className="group block w-full overflow-hidden cursor-zoom-in"
+                      aria-label="View image full size"
+                    >
                       <img
                         src={post.media_url}
                         alt={post.title || "Post media"}
-                        className="w-full rounded-lg object-cover max-h-96"
+                        className="w-full h-64 sm:h-80 object-cover transition-transform duration-200 group-hover:scale-[1.02]"
                         onError={(e) => {
                           (e.target as HTMLImageElement).style.display = "none";
                         }}
                         loading="lazy"
                       />
-                      {post.media_metadata && (
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                          {post.media_metadata.format?.toUpperCase()}
-                          {post.media_metadata.size &&
-                            ` • ${post.media_metadata.size}`}
-                          {post.media_metadata.width &&
-                            post.media_metadata.height &&
-                            ` • ${post.media_metadata.width}×${post.media_metadata.height}`}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                  {post.tags && post.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mt-3">
-                      {post.tags.map((tag: string, index: number) => (
-                        <span
-                          key={index}
-                          className="px-2 py-1 bg-azure-900 dark:bg-azure-100/30 text-azure-200 dark:text-azure-800 rounded text-sm"
-                        >
-                          #{tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                    </button>
+                    {post.media_metadata && (
+                      <p className="px-4 sm:px-6 text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        {post.media_metadata.format?.toUpperCase()}
+                        {post.media_metadata.size &&
+                          ` • ${post.media_metadata.size}`}
+                        {post.media_metadata.width &&
+                          post.media_metadata.height &&
+                          ` • ${post.media_metadata.width}×${post.media_metadata.height}`}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {post.tags && post.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mb-3">
+                    {post.tags.map((tag: string, index: number) => (
+                      <span
+                        key={index}
+                        className="px-2 py-1 bg-azure-900 dark:bg-azure-100/30 text-azure-200 dark:text-azure-800 rounded text-sm"
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
 
                 {/* Actions */}
-                <div className="flex items-center gap-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                <div className="-mx-1 flex items-center gap-1">
                   <button
                     onClick={() => handleLike(post.id)}
                     disabled={likeMutation.isPending}
-                    className={`flex items-center gap-2 transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
                       post.has_liked
-                        ? "text-rose-400 dark:text-rose-700"
-                        : "text-gray-600 dark:text-gray-400 hover:text-rose-400 dark:hover:text-rose-700"
+                        ? "text-rose-400 dark:text-rose-700 bg-rose-900/40 dark:bg-rose-100/10"
+                        : "text-gray-600 dark:text-gray-400 hover:bg-rose-900/20 hover:text-rose-400 dark:hover:bg-rose-100/10 dark:hover:text-rose-700"
                     }`}
                   >
                     <Heart
-                      className={`w-5 h-5 ${
+                      className={`w-[18px] h-[18px] ${
                         post.has_liked ? "fill-current" : ""
                       }`}
                     />
@@ -793,9 +842,9 @@ export const Feed = () => {
                         }
                       }
                     }}
-                    className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-azure-400 dark:hover:text-azure-700 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-azure-900/20 hover:text-azure-400 dark:hover:bg-azure-100/10 dark:hover:text-azure-700 transition-colors"
                   >
-                    <MessageCircle className="w-5 h-5" />
+                    <MessageCircle className="w-[18px] h-[18px]" />
                     <span className="font-medium">
                       {post.comments_count || post.comments?.length || 0}
                     </span>
@@ -803,15 +852,15 @@ export const Feed = () => {
                   <button
                     onClick={() => handleShare(post)}
                     disabled={shareMutation.isPending}
-                    className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-azure-400 dark:hover:text-azure-700 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-aquamarine-900/40 hover:text-aquamarine-400 dark:hover:bg-aquamarine-100/10 dark:hover:text-aquamarine-700 transition-colors"
                   >
-                    <Share2 className="w-5 h-5" />
+                    <Share2 className="w-[18px] h-[18px]" />
                     <span className="font-medium">
                       {post.shares_count || 0}
                     </span>
                   </button>
                   {post.views_count !== undefined && (
-                    <span className="text-sm text-gray-500 dark:text-gray-400 ml-auto">
+                    <span className="text-xs text-gray-400 dark:text-gray-500 ml-auto">
                       {post.views_count} views
                     </span>
                   )}
@@ -819,12 +868,12 @@ export const Feed = () => {
 
                 {/* Comments Section */}
                 {expandedComments[post.id] && (
-                  <div className="mt-4 space-y-4">
+                  <div className="mt-4 space-y-4 pt-4 border-t border-gray-100 dark:border-gray-700/60">
                     {post.comments && post.comments.length > 0 ? (
                       <div className="space-y-3">
                         {post.comments.map((c: PostComment) => (
                           <div key={c.id} className="flex items-start gap-3">
-                            <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">
+                            <div className="w-8 h-8 shrink-0 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">
                               {c.user?.avatar_url ? (
                                 <img
                                   src={c.user.avatar_url}
@@ -835,7 +884,7 @@ export const Feed = () => {
                                 <User className="w-4 h-4 text-gray-500" />
                               )}
                             </div>
-                            <div>
+                            <div className="min-w-0 rounded-2xl bg-gray-100 dark:bg-gray-700/60 px-3 py-2">
                               <div className="text-sm font-medium text-gray-900 dark:text-white">
                                 {getDisplayName(c.user, "User")}
                               </div>
@@ -853,7 +902,7 @@ export const Feed = () => {
                     )}
 
                     <form
-                      className="flex items-center gap-2"
+                      className="flex items-center gap-2 pt-1"
                       onSubmit={async (e) => {
                         e.preventDefault();
                         const content = (commentInputs[post.id] || "").trim();
@@ -876,19 +925,19 @@ export const Feed = () => {
                           }))
                         }
                         placeholder="Write a comment..."
-                        className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-azure-500"
+                        className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-full bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-azure-500 focus:outline-none"
                       />
                       <button
                         type="submit"
                         disabled={addCommentMutation.isPending}
-                        className="px-4 py-2 bg-azure-500 text-white rounded-lg hover:bg-azure-400 disabled:opacity-50"
+                        className="px-4 py-2 bg-azure-500 text-white rounded-full font-medium hover:bg-azure-400 disabled:opacity-50 transition-colors"
                       >
                         Comment
                       </button>
                     </form>
                   </div>
                 )}
-              </div>
+              </article>
             ))}
 
             {/* Infinite scroll status (only for regular feed, not search) */}
@@ -941,7 +990,7 @@ export const Feed = () => {
               )}
           </div>
         ) : (
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-12 text-center border border-gray-200 dark:border-gray-700">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-12 text-center border border-gray-200 dark:border-gray-700">
             <AlertCircle className="w-16 h-16 text-gray-400 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
               No posts yet
@@ -956,6 +1005,32 @@ export const Feed = () => {
           <div ref={loadMoreRef} className="h-1 w-full" aria-hidden="true" />
         )}
       </div>
+
+      {/* Image Preview (click a post image to open) */}
+      {viewImage && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4"
+          onClick={() => setViewImage(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image preview"
+        >
+          <button
+            type="button"
+            onClick={() => setViewImage(null)}
+            aria-label="Close image preview"
+            className="absolute top-4 right-4 text-white/80 hover:text-white transition-colors"
+          >
+            <X className="w-7 h-7" />
+          </button>
+          <img
+            src={viewImage}
+            alt=""
+            className="max-h-[90vh] max-w-full rounded-lg object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
 
       {/* Author Modal */}
       {activeAuthor && (
