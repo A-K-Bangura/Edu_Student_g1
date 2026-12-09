@@ -29,8 +29,8 @@ vi.mock("../services/profile", () => ({
 // jsdom has no Web Audio; spy on the cue instead (see effectsSound.test.ts).
 const stopCelebrationSound = vi.fn();
 vi.mock("../utils/effectsSound", () => ({
-  prepareCorrectAnswerSound: vi.fn(),
-  playCorrectAnswerSound: vi.fn(() => stopCelebrationSound),
+  prepareEffectSound: vi.fn(),
+  playEffectSound: vi.fn(() => stopCelebrationSound),
 }));
 
 import { getLessonDetail } from "../services/lessons";
@@ -42,11 +42,15 @@ import {
 } from "../services/courses";
 import { getUserProfile } from "../services/profile";
 import {
-  playCorrectAnswerSound,
-  prepareCorrectAnswerSound,
+  playEffectSound,
+  prepareEffectSound,
 } from "../utils/effectsSound";
 import { useUIStore } from "../store/uiStore";
 import { CoursePlayer } from "./CoursePlayer";
+
+/** How many times a cue has been started (the mock stands in for Web Audio). */
+const played = (cue: "correct-answer" | "lesson-complete") =>
+  vi.mocked(playEffectSound).mock.calls.filter(([name]) => name === cue).length;
 
 const lessonDetail: LessonDetail = {
   id: 501,
@@ -864,22 +868,22 @@ describe("CoursePlayer — correct-answer celebration", () => {
 
   beforeEach(() => {
     useUIStore.setState({ effectsSoundEnabled: true });
-    vi.mocked(playCorrectAnswerSound).mockClear();
-    vi.mocked(prepareCorrectAnswerSound).mockClear();
+    vi.mocked(playEffectSound).mockClear();
+    vi.mocked(prepareEffectSound).mockClear();
     stopCelebrationSound.mockClear();
   });
 
   it("celebrates a correct answer with the fanfare, then hands back to the written feedback and the existing Complete", async () => {
     const user = await goToQuiz();
     // Sound is loaded while the student reads the question.
-    expect(prepareCorrectAnswerSound).toHaveBeenCalled();
+    expect(prepareEffectSound).toHaveBeenCalledWith("correct-answer");
 
     await user.click(screen.getByRole("radio", { name: "1" }));
     const submit = screen.getByRole("button", { name: /submit quiz/i });
     await user.click(submit);
 
     expect(celebration()).toBeInTheDocument();
-    expect(playCorrectAnswerSound).toHaveBeenCalledTimes(1);
+    expect(played("correct-answer")).toBe(1);
     // The written result is on the page underneath, independent of the
     // animation and the sound.
     expect(screen.getByText("Great job! That's correct.")).toBeInTheDocument();
@@ -894,7 +898,7 @@ describe("CoursePlayer — correct-answer celebration", () => {
     );
     // The progress refetch re-rendered the page; nothing replayed, and the
     // lesson still only completes on the student's own tap.
-    expect(playCorrectAnswerSound).toHaveBeenCalledTimes(1);
+    expect(played("correct-answer")).toBe(1);
     expect(lessonCompletionCalls()).toHaveLength(0);
   });
 
@@ -922,13 +926,13 @@ describe("CoursePlayer — correct-answer celebration", () => {
     await user.click(screen.getByRole("button", { name: /submit quiz/i }));
     expect(await screen.findByText(/not quite right/i)).toBeInTheDocument();
     expect(celebration()).not.toBeInTheDocument();
-    expect(playCorrectAnswerSound).not.toHaveBeenCalled();
+    expect(played("correct-answer")).toBe(0);
     expect(updateCourseProgress).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("radio", { name: "1" }));
     await user.click(screen.getByRole("button", { name: /submit quiz/i }));
     expect(celebration()).toBeInTheDocument();
-    expect(playCorrectAnswerSound).toHaveBeenCalledTimes(1);
+    expect(played("correct-answer")).toBe(1);
   });
 
   it("doesn't celebrate the last out-of-attempts wrong answer", async () => {
@@ -944,7 +948,7 @@ describe("CoursePlayer — correct-answer celebration", () => {
       await screen.findByText(/maximum number of attempts/i)
     ).toBeInTheDocument();
     expect(celebration()).not.toBeInTheDocument();
-    expect(playCorrectAnswerSound).not.toHaveBeenCalled();
+    expect(played("correct-answer")).toBe(0);
   });
 
   it("celebrates a double tap only once", async () => {
@@ -953,7 +957,7 @@ describe("CoursePlayer — correct-answer celebration", () => {
     await user.dblClick(screen.getByRole("button", { name: /submit quiz/i }));
 
     expect(screen.getAllByRole("dialog", { name: /^Correct!/ })).toHaveLength(1);
-    expect(playCorrectAnswerSound).toHaveBeenCalledTimes(1);
+    expect(played("correct-answer")).toBe(1);
   });
 
   it("never replays for the same quiz: not on re-submitting, nor on answering again after going back to it", async () => {
@@ -972,7 +976,7 @@ describe("CoursePlayer — correct-answer celebration", () => {
     await user.click(screen.getByRole("button", { name: /submit quiz/i }));
     expect(celebration()).not.toBeInTheDocument();
 
-    expect(playCorrectAnswerSound).toHaveBeenCalledTimes(1);
+    expect(played("correct-answer")).toBe(1);
   });
 
   it("doesn't celebrate an answer accepted without being checked (no answer key)", async () => {
@@ -993,18 +997,18 @@ describe("CoursePlayer — correct-answer celebration", () => {
 
     expect(await screen.findByText("Quiz Passed")).toBeInTheDocument();
     expect(celebration()).not.toBeInTheDocument();
-    expect(playCorrectAnswerSound).not.toHaveBeenCalled();
+    expect(played("correct-answer")).toBe(0);
   });
 
   it("with effects sound off, still celebrates, silently, and never loads the sound", async () => {
     useUIStore.setState({ effectsSoundEnabled: false });
     const user = await goToQuiz();
-    expect(prepareCorrectAnswerSound).not.toHaveBeenCalled();
+    expect(prepareEffectSound).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("radio", { name: "1" }));
     await user.click(screen.getByRole("button", { name: /submit quiz/i }));
     expect(celebration()).toBeInTheDocument();
-    expect(playCorrectAnswerSound).not.toHaveBeenCalled();
+    expect(played("correct-answer")).toBe(0);
   });
 
   it("on the final question, Complete ends the celebration before the Lesson Complete modal opens", async () => {
@@ -1062,7 +1066,7 @@ describe("CoursePlayer — correct-answer celebration", () => {
     await user.click(screen.getByRole("radio", { name: "1/2" }));
     await user.click(screen.getByRole("button", { name: /submit quiz/i }));
     expect(celebration()).toBeInTheDocument();
-    expect(playCorrectAnswerSound).toHaveBeenCalledTimes(2);
+    expect(played("correct-answer")).toBe(2);
   });
 });
 
@@ -1122,5 +1126,109 @@ describe("CoursePlayer — classmates avatar stack in the toolbar", () => {
     await user.click(stackButton);
 
     expect(await screen.findByText("You are learning with page")).toBeInTheDocument();
+  });
+});
+
+describe("CoursePlayer — completion applause", () => {
+  // The module has a second lesson, so finishing lesson 501 is an ordinary
+  // lesson, not the end of the course.
+  const twoLessonCourse: CourseDetail = {
+    ...courseDetail,
+    modules: [
+      {
+        id: 10,
+        title: "Module 1",
+        order_index: 1,
+        lessons: [
+          {
+            id: 501,
+            title: "Fractions Basics",
+            description: "",
+            order_index: 1,
+            quizzes: [{ id: 900, order_index: 0 }],
+          },
+          { id: 502, title: "Decimals", description: "", order_index: 2, quizzes: [] },
+        ],
+      },
+    ],
+  };
+
+  const finishLesson = async () => {
+    renderPlayer();
+    await screen.findByRole("heading", { name: "Fractions Basics" });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Next screen" }));
+    await user.click(screen.getByRole("button", { name: "Next screen" }));
+    await screen.findByText("What is 1/2 + 1/2?");
+    await user.click(screen.getByRole("radio", { name: "1" }));
+    await user.click(screen.getByRole("button", { name: /submit quiz/i }));
+    const complete = await waitFor(() => {
+      const button = screen.getByRole("button", { name: "Complete Lesson" });
+      expect(button).not.toBeDisabled();
+      return button;
+    });
+    await user.click(complete);
+    return user;
+  };
+
+  beforeEach(() => {
+    useUIStore.setState({ effectsSoundEnabled: true });
+    vi.mocked(playEffectSound).mockClear();
+    vi.mocked(prepareEffectSound).mockClear();
+    stopCelebrationSound.mockClear();
+  });
+
+  it("is on by default and fetched as soon as a lesson opens, before any quiz is reached", async () => {
+    // A fresh device: nothing saved, so the setting's own default applies.
+    useUIStore.setState(useUIStore.getInitialState(), true);
+    expect(useUIStore.getState().effectsSoundEnabled).toBe(true);
+
+    renderPlayer();
+    await screen.findByRole("heading", { name: "Fractions Basics" });
+
+    expect(prepareEffectSound).toHaveBeenCalledWith("lesson-complete");
+    // The fanfare waits for a quiz screen.
+    expect(prepareEffectSound).not.toHaveBeenCalledWith("correct-answer");
+  });
+
+  it("claps when an ordinary lesson is completed, and stops when the student continues", async () => {
+    vi.mocked(getCourseDetail).mockResolvedValue(twoLessonCourse);
+    const user = await finishLesson();
+
+    expect(
+      await screen.findByRole("dialog", { name: "Lesson Complete!" })
+    ).toBeInTheDocument();
+    expect(played("lesson-complete")).toBe(1);
+    // The quiz fanfare belongs to the answer, not to the modal.
+    expect(played("correct-answer")).toBe(1);
+
+    stopCelebrationSound.mockClear();
+    await user.click(screen.getByRole("button", { name: "Continue Learning" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Lesson Complete!" })).not.toBeInTheDocument()
+    );
+    expect(stopCelebrationSound).toHaveBeenCalledTimes(1);
+  });
+
+  it("claps for completing the whole course too", async () => {
+    // The default fixture's only lesson is the course's last.
+    await finishLesson();
+
+    expect(
+      await screen.findByRole("dialog", { name: "Course Completed!" })
+    ).toBeInTheDocument();
+    expect(played("lesson-complete")).toBe(1);
+  });
+
+  it("stays silent, and fetches nothing, when effects sound is off", async () => {
+    useUIStore.setState({ effectsSoundEnabled: false });
+    vi.mocked(getCourseDetail).mockResolvedValue(twoLessonCourse);
+    await finishLesson();
+
+    expect(
+      await screen.findByRole("dialog", { name: "Lesson Complete!" })
+    ).toBeInTheDocument();
+    expect(prepareEffectSound).not.toHaveBeenCalled();
+    expect(playEffectSound).not.toHaveBeenCalled();
   });
 });

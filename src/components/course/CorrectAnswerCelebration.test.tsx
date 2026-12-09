@@ -10,10 +10,10 @@ import {
 
 const stopSound = vi.fn();
 vi.mock("../../utils/effectsSound", () => ({
-  playCorrectAnswerSound: vi.fn(() => stopSound),
+  playEffectSound: vi.fn(() => stopSound),
 }));
 
-import { playCorrectAnswerSound } from "../../utils/effectsSound";
+import { playEffectSound } from "../../utils/effectsSound";
 import { CorrectAnswerCelebration } from "./CorrectAnswerCelebration";
 
 const ALL_PHRASES = CORRECT_ANSWER_VARIANTS.flatMap((v) => v.phrases);
@@ -43,7 +43,7 @@ const renderCelebration = ({
 
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.mocked(playCorrectAnswerSound).mockClear();
+  vi.mocked(playEffectSound).mockClear();
   stopSound.mockClear();
 });
 
@@ -204,7 +204,7 @@ describe("CorrectAnswerCelebration — timing and dismissal", () => {
     act(() => vi.advanceTimersByTime(1));
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledTimes(1);
-    expect(playCorrectAnswerSound).toHaveBeenCalledTimes(1);
+    expect(playEffectSound).toHaveBeenCalledTimes(1);
     expect(stopSound).not.toHaveBeenCalled();
   });
 });
@@ -238,7 +238,8 @@ describe("CorrectAnswerCelebration — focus", () => {
 describe("CorrectAnswerCelebration — sound", () => {
   it("plays the cue once when sound is on, and stops it when the celebration ends", () => {
     const { unmount } = renderCelebration({ playSound: true });
-    expect(playCorrectAnswerSound).toHaveBeenCalledTimes(1);
+    expect(playEffectSound).toHaveBeenCalledTimes(1);
+    expect(playEffectSound).toHaveBeenCalledWith("correct-answer");
     expect(stopSound).not.toHaveBeenCalled();
     unmount();
     expect(stopSound).toHaveBeenCalledTimes(1);
@@ -247,7 +248,7 @@ describe("CorrectAnswerCelebration — sound", () => {
   it("never touches audio when sound is off", () => {
     const { unmount } = renderCelebration({ playSound: false });
     unmount();
-    expect(playCorrectAnswerSound).not.toHaveBeenCalled();
+    expect(playEffectSound).not.toHaveBeenCalled();
   });
 
   it("under StrictMode's double mount, the first cue is stopped and only one is left playing", () => {
@@ -256,7 +257,7 @@ describe("CorrectAnswerCelebration — sound", () => {
         <CorrectAnswerCelebration phrase={phraseOf("you-got-it")} playSound onDone={vi.fn()} />
       </StrictMode>
     );
-    expect(playCorrectAnswerSound).toHaveBeenCalledTimes(2);
+    expect(playEffectSound).toHaveBeenCalledTimes(2);
     expect(stopSound).toHaveBeenCalledTimes(1);
   });
 });

@@ -213,12 +213,12 @@ describe("Edit Profile — academic level", () => {
 
     expect(optionNames(levelBox())).toEqual([
       "Select your level",
-      "Undergraduate",
-      "100 Level",
-      "200 Level",
-      "300 Level",
-      "400 Level",
-      "500 Level",
+      "WASSCE and below",
+      "Year 1",
+      "Year 2",
+      "Year 3",
+      "Year 4",
+      "Year 5",
       "Graduate",
     ]);
     expect(levelBox()).toHaveValue("200");
@@ -232,7 +232,7 @@ describe("Edit Profile — academic level", () => {
     renderPage();
     await openForm();
 
-    await userEvent.selectOptions(levelBox(), "300 Level");
+    await userEvent.selectOptions(levelBox(), "Year 3");
     expect(levelNote()).toBeEmptyDOMElement();
     await save();
 
@@ -264,7 +264,7 @@ describe("Edit Profile — academic level", () => {
     renderPage();
     await openForm();
 
-    await userEvent.selectOptions(levelBox(), "Undergraduate");
+    await userEvent.selectOptions(levelBox(), "WASSCE and below");
     await save();
 
     await waitFor(() => expect(updateProfile).toHaveBeenCalledTimes(1));
@@ -276,7 +276,7 @@ describe("Edit Profile — academic level", () => {
     await openForm();
 
     await userEvent.selectOptions(levelBox(), "Graduate");
-    await userEvent.selectOptions(levelBox(), "200 Level");
+    await userEvent.selectOptions(levelBox(), "Year 2");
 
     expect(screen.getByLabelText("University")).toHaveValue("1");
     expect(levelNote()).toBeEmptyDOMElement();
@@ -306,7 +306,7 @@ describe("Edit Profile — academic level", () => {
     renderPage();
     const form = await openForm();
 
-    await userEvent.selectOptions(levelBox(), "100 Level");
+    await userEvent.selectOptions(levelBox(), "Year 1");
 
     expect(levelNote()).toHaveTextContent(
       "Choose your university, faculty and department, and enter your student ID. Saving will remove your organization, CodeCamp."
@@ -343,7 +343,7 @@ describe("Edit Profile — academic level", () => {
       vi.mocked(getUserProfile).mockResolvedValue(organizationStudent());
       renderPage();
       await openForm();
-      await userEvent.selectOptions(levelBox(), "100 Level");
+      await userEvent.selectOptions(levelBox(), "Year 1");
       await userEvent.type(screen.getByLabelText(/^Student ID/), "FBC/9");
 
       for (const [kind, label, option] of [
@@ -366,7 +366,7 @@ describe("Edit Profile — academic level", () => {
     vi.mocked(getUserProfile).mockResolvedValue(organizationStudent());
     renderPage();
     await openForm();
-    await userEvent.selectOptions(levelBox(), "100 Level");
+    await userEvent.selectOptions(levelBox(), "Year 1");
     await choose(/^University/, "Fourah Bay College");
     await choose(/^Faculty/, "Engineering");
     await choose(/^Department/, "Electrical");
@@ -428,7 +428,7 @@ describe("Edit Profile — the signed-in student other pages read", () => {
     vi.mocked(updateProfile).mockRejectedValue(validationError({ level: ["Nope."] }));
     renderPage();
     await openForm();
-    await userEvent.selectOptions(levelBox(), "300 Level");
+    await userEvent.selectOptions(levelBox(), "Year 3");
 
     await save();
     await screen.findByRole("alert");

@@ -15,7 +15,7 @@ import {
   type CorrectAnswerPhrase,
   type CorrectAnswerVariantId,
 } from "../../constants/correctAnswerCelebrations";
-import { playCorrectAnswerSound } from "../../utils/effectsSound";
+import { playEffectSound } from "../../utils/effectsSound";
 
 interface CorrectAnswerCelebrationProps {
   phrase: CorrectAnswerPhrase;
@@ -130,7 +130,7 @@ export const CorrectAnswerCelebration = ({
         : null;
     dialogRef.current?.focus({ preventScroll: true });
 
-    const stopSound = withSound ? playCorrectAnswerSound() : undefined;
+    const stopSound = withSound ? playEffectSound("correct-answer") : undefined;
     const timer = window.setTimeout(finish, CORRECT_ANSWER_CELEBRATION_MS);
 
     return () => {
