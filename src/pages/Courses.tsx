@@ -29,12 +29,12 @@ import type { Course } from "../types/dashboard";
 import type { CourseSearchItem } from "../types/search";
 
 const LEVELS = [
-  { value: "UnderGrad", label: "Undergraduate" },
-  { value: "100", label: "100 Level" },
-  { value: "200", label: "200 Level" },
-  { value: "300", label: "300 Level" },
-  { value: "400", label: "400 Level" },
-  { value: "500", label: "500 Level" },
+  { value: "UnderGrad", label: "WASSCE and below" },
+  { value: "100", label: "Year 1" },
+  { value: "200", label: "Year 2" },
+  { value: "300", label: "Year 3" },
+  { value: "400", label: "Year 4" },
+  { value: "500", label: "Year 5" },
   { value: "graduate", label: "Graduate" },
   { value: "general", label: "General" },
 ];
